@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VolleyVision · Santa Pola</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:24px;background:#f2f4f7;color:#17233c;font:15px system-ui}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;letter-spacing:-1px}b,h1 span{color:#982348}button,select,.file{cursor:pointer;border:1px solid #d6dae1;border-radius:9px;padding:10px;background:white;color:inherit;font:inherit;max-width:100%}button:hover,.on,.file{background:#192941;color:white}main{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:18px}article{background:white;border-radius:16px;padding:18px;margin-bottom:16px;min-width:0}section{min-width:0}h2{font-size:17px;margin:0 0 15px}p,small{color:#56637a;line-height:1.5}video{width:100%;background:#101a2d;aspect-ratio:16/9;border-radius:12px}svg{width:100%}#list{max-height:620px;overflow:auto}#list div{display:flex;gap:5px;margin:5px 0}#list button:first-child{flex:1;text-align:left;font-variant-numeric:tabular-nums}.warn{background:#fff1ce;color:#814610}#stats{justify-content:space-between}strong{font-size:24px;display:block}#name{overflow-wrap:anywhere}input[type=number]{width:75px;padding:8px}dialog{border:none;border-radius:15px} @media(max-width:800px){main{display:block}body{padding:10px}}
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:24px;background:#f2f4f7;color:#17233c;font:15px system-ui}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;letter-spacing:-1px}b,h1 span{color:#982348}button,select,.file{cursor:pointer;border:1px solid #d6dae1;border-radius:9px;padding:10px;background:white;color:inherit;font:inherit;max-width:100%}button:hover,.on,.file{background:#192941;color:white}main{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:18px}article{background:white;border-radius:16px;padding:18px;margin-bottom:16px;min-width:0}section{min-width:0}h2{font-size:17px;margin:0 0 15px}p,small{color:#56637a;line-height:1.5}iframe,video{border:0;width:100%;background:#101a2d;aspect-ratio:16/9;border-radius:12px}svg{width:100%}#list{max-height:620px;overflow:auto}#list div{display:flex;gap:5px;margin:5px 0}#list button:first-child{flex:1;text-align:left;font-variant-numeric:tabular-nums}.warn{background:#fff1ce;color:#814610}#stats{justify-content:space-between}strong{font-size:24px;display:block}#name{overflow-wrap:anywhere}input[type=number]{width:75px;padding:8px}dialog{border:none;border-radius:15px} @media(max-width:800px){main{display:block}body{padding:10px}}
 </style>
 <style>[hidden]{display:none!important}#auth{max-width:430px;margin:9vh auto;padding:32px;border-top:6px solid #982348}#auth input{width:100%;padding:13px;border:1px solid #ced5df;border-radius:8px;margin:6px 0 18px;font:inherit}#auth button{width:100%;margin-bottom:8px}#msg{color:#982348}</style>
 <article id=auth><small>CV SANTA POLA · CUERPO TÉCNICO</small><h1>Volley<span>Vision</span></h1>
@@ -10,25 +10,55 @@
 <form id=reset hidden><label>Nueva contraseña<input type=password id=newpass minlength=12 autocomplete=new-password required></label><button>Guardar contraseña</button></form>
 <p id=msg role=status>Conectando…</p></article>
 <div id=workspace hidden><article class=line><b id=role></b><select aria-label="Versiones compartidas" id=versions></select><button id=openCloud>Abrir versión</button><button id=share>Compartir versión</button><button id=remove hidden>Eliminar versión</button><button id=logout>Cerrar sesión</button><span id=notice role=status></span></article>
-<header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button onclick="csv()">↓ Exportar set CSV</button></header>
-<p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><nav id=sets></nav><main><section><article><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
-<article><h2>Revisión en vídeo</h2><video controls id=vid></video><p id=name></p><label class=file>Vincular MP4 local<input hidden type=file accept="video/mp4" id=videoFile></label><p id=hint>Elige la grabación original y pulsa un tiempo. La reproducción comienza 12 segundos antes del cambio de marcador.</p></article></section>
-<article><h2 id=title></h2><div class=line><button id=filter>Solo incidencias</button><button onclick="edit(-1)">+ Lectura</button></div><p id=status></p><div id=list></div><small>Las correcciones duran hasta cerrar o recargar la página. Exporta el CSV para conservar una copia.</small></article></main>
+<header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
+<p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
+<article><h2>Revisión en vídeo</h2>
+<div id=drive hidden><div class=line><button class=on id=preview>Ver en Drive aquí</button><a id=external target=_blank rel="noopener noreferrer">Abrir en Drive ↗</a></div>
+<p id=position>Usa una cuenta de Google con acceso al vídeo. Si no carga aquí, ábrelo en Drive.</p>
+<iframe hidden title="Vídeo privado de Google Drive" allow="fullscreen" id=player></iframe></div><video controls id=vid></video><p id=name></p><label class=file>Vincular MP4 local<input hidden type=file accept="video/mp4" id=videoFile></label><p id=hint>Elige la grabación original y pulsa un tiempo. La reproducción comienza 12 segundos antes del cambio de marcador.</p></article></section>
+<article id=points><h2 id=title></h2><div class=line><button id=filter>Solo incidencias</button><button onclick="edit(-1)">+ Lectura</button></div><p id=status></p><div id=list></div><small>Las correcciones duran hasta cerrar o recargar la página. Exporta el CSV para conservar una copia.</small></article></main>
 <dialog id=modal><form id=form><h2>Corregir marcador</h2><label>Segundo <input id=time type=number min=0 required></label><p><label id=aa></label> <input id=x type=number min=0 required></p><p><label id=bb></label> <input id=y type=number min=0 required></p><button>Guardar</button> <button type=button id=del>Eliminar</button> <button type=button onclick="modal.close()">Cancelar</button></form></dialog>
 </div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script><script>
 let data=[{file:'Ejemplo.mp4',names:['Local','Visitante'],rows:[[0,1,0,0],[22,1,1,0],[44,1,1,1],[63,1,2,1],[90,1,3,1],[121,1,4,1],[151,1,4,2],[169,1,4,3],[198,1,5,3],[225,1,5,4],[252,1,5,5],[275,1,6,5]]}], $=s=>document.getElementById(s), clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':')
 const drafts=new Map();drafts.getItem=k=>drafts.get(k)||null;drafts.setItem=(k,v)=>drafts.set(k,v)
 let namespace='demo',g,s,rows,changes,only=false,key,editing,url
 data.forEach((v,i)=>$('match').add(new Option(v.names.join('  /  '),i)))
+let library=[],remote=''
+function catalog(project){
+ const joined=project.slice()
+ for(const v of library)if(!joined.some(m=>m.file===v.archivo))joined.push({file:v.archivo,names:v.equipos,rows:[]})
+ return joined
+}
+function stopFrame(){
+ $('player').hidden=true
+ $('player').removeAttribute('src')
+}
+$('preview').onclick=()=>{
+ if(!remote)return
+ if(url)URL.revokeObjectURL(url)
+ url=null
+ $('vid').pause();$('vid').removeAttribute('src');$('vid').load();$('vid').hidden=true
+ $('player').src=remote+'/preview';$('player').hidden=false
+}
 function load(){
- g=data[$('match').selectedIndex];s=1;only=false
+ g=data[$('match').selectedIndex];s=g.rows[0]?.[1]||1;only=false
  $('vid').removeAttribute('src');$('vid').load();if(url)URL.revokeObjectURL(url)
  $('name').textContent=g.file;$('hint').textContent='Vincula el MP4 indicado para ver las jugadas. Los tiempos indican cambios de marcador, no el inicio del saque.'
+ url=null;stopFrame()
+ const ref=library.find(v=>v.archivo===g.file)
+ remote=ref&&/^[a-zA-Z0-9_-]{10,100}$/.test(ref.drive_id)?'https://drive.google.com/file/d/'+ref.drive_id:''
+ $('external').href=remote?remote+'/view':''
+ $('position').textContent='Abre Drive con la cuenta autorizada. Si el vídeo no carga aquí, usa Abrir en Drive.'
+ $('drive').hidden=!remote;$('vid').hidden=!!remote
+ for(const id of ['scoreboard','points','downloadSet','sets'])$(id).hidden=!g.rows.length
+ if(remote)$('hint').textContent='Con el MP4 local, cada punto salta al instante correspondiente. En Drive se indica el tiempo que debes buscar.'
+ if(!g.rows.length){$('hint').textContent='Vídeo disponible · Análisis del marcador pendiente.';return}
+ if(ref?.pos===3)$('hint').textContent+=' Solo hay datos de los tres primeros sets.'
  draw()
 }
 $('match').onchange=load
-$('videoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.name!==g.file&&!confirm('Nombre distinto. ¿Usar este vídeo?'))return;if(url)URL.revokeObjectURL(url);$('vid').src=url=URL.createObjectURL(f);$('hint').textContent='Vídeo vinculado. Pulsa una lectura para revisar.';e.target.value=''}
-function jump(t){if(!url){$('hint').textContent='Vincula primero el archivo indicado.';$('hint').scrollIntoView();return}let v=$('vid');v.currentTime=Math.max(t-12,0);v.play();v.scrollIntoView({block:'nearest'})}
+$('videoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.name!==g.file&&!confirm('Nombre distinto. ¿Usar este vídeo?'))return;if(url)URL.revokeObjectURL(url);stopFrame();$('vid').hidden=false;$('vid').src=url=URL.createObjectURL(f);$('hint').textContent='Vídeo vinculado. Pulsa una lectura para revisar.';e.target.value=''}
+function jump(t){if(!url&&remote){$('position').textContent='Busca '+clock(Math.max(0,t-12))+' en Drive para revisar el cambio de marcador de '+clock(t)+'.';$('drive').scrollIntoView({block:'center'});return}if(!url){$('hint').textContent='Vincula primero el archivo indicado.';$('hint').scrollIntoView();return}let v=$('vid');v.currentTime=Math.max(t-12,0);v.play();v.scrollIntoView({block:'nearest'})}
 function rManual(t){return rows.find(r=>r[0]===t)?.[4]===1}
 function draw(){
  $('sets').replaceChildren()
@@ -81,14 +111,14 @@ $('project').onchange=async e=>{
  }catch{alert('Selecciona un JSON válido de VolleyVision de hasta 5 MB.')}
 }
 function openProject(d){
- data=d;namespace=crypto.randomUUID()
+ data=catalog(d);namespace=crypto.randomUUID()
  $('match').replaceChildren()
- data.forEach((v,i)=>$('match').add(new Option(v.names.join(' / '),i)))
- $('info').textContent='Proyecto local · '+data.length+' partidos · Guarda el proyecto antes de cerrar para conservar tus cambios.'
+ data.forEach((v,i)=>$('match').add(new Option(v.names.join(' / ')+(v.rows.length?'':' · Solo vídeo'),i)))
+ $('info').textContent='Biblioteca · '+data.length+' partidos · '+d.length+' con marcador · Guarda los cambios antes de salir.'
  load()
 }
-function snapshot(){return data.map(m=>({...m,rows:[...new Set(m.rows.map(r=>r[1]))].flatMap(n=>JSON.parse(drafts.getItem('vv2/'+namespace+'/'+m.file+'/'+n))||m.rows.filter(r=>r[1]===n))}))}
+function snapshot(){return data.filter(m=>m.rows.length).map(m=>({...m,rows:[...new Set(m.rows.map(r=>r[1]))].flatMap(n=>JSON.parse(drafts.getItem('vv2/'+namespace+'/'+m.file+'/'+n))||m.rows.filter(r=>r[1]===n))}))}
 function backup(){const out=snapshot()
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='ProyectoVolley.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-</script><script src="./auth.js"></script></html>
+</script><script src="./auth.js?v=04"></script></html>

@@ -44,9 +44,14 @@ if(!endpoint||!publicKey||!window.supabase){
   $('role').textContent=member.perfil==='admin'?'Administrador':'Carlos · Entrenador'
   $('remove').hidden=member.perfil!=='admin'
   $('auth').hidden=true;$('workspace').hidden=false;await refresh()
+  const {data:videos,error:problem}=await client.from('vv_videos').select('pos,archivo,equipos,drive_id').order('pos')
+  library=videos||[]
+  if($('versions').value)await $('openCloud').onclick()
+  else if(library.length)openProject([])
+  if(problem)$('notice').textContent='No se pudo consultar la biblioteca de Drive.'
  }
  $('share').onclick=async()=>{
-  if(namespace==='demo')return $('notice').textContent='Abre un proyecto real para compartirlo.';if(!confirm('¿Compartir los datos de todos los partidos del proyecto con el cuerpo técnico? El vídeo queda en tu dispositivo.'))return
+  if(namespace==='demo'||!snapshot().length)return $('notice').textContent='Abre un proyecto real para compartirlo.';if(!confirm('¿Compartir los datos de todos los partidos del proyecto con el cuerpo técnico? El MP4 no se copia a Supabase.'))return
   const {error}=await table().insert({datos:snapshot()})
   $('notice').textContent=error?'No se guardó la versión.':'Versión compartida.'
   if(!error)await refresh()
