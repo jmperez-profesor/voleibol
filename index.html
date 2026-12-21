@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>VolleyVision · Santa Pola</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:24px;background:#f2f4f7;color:#17233c;font:15px system-ui}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;letter-spacing:-1px}b,h1 span{color:#982348}button,select,.file{cursor:pointer;border:1px solid #d6dae1;border-radius:9px;padding:10px;background:white;color:inherit;font:inherit;max-width:100%}button:hover,.on,.file{background:#192941;color:white}main{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:18px}article{background:white;border-radius:16px;padding:18px;margin-bottom:16px;min-width:0}section{min-width:0}h2{font-size:17px;margin:0 0 15px}p,small{color:#56637a;line-height:1.5}iframe,video{border:0;width:100%;background:#101a2d;aspect-ratio:16/9;border-radius:12px}svg{width:100%}#list{max-height:620px;overflow:auto}#list div{display:flex;gap:5px;margin:5px 0}#list button:first-child{flex:1;text-align:left;font-variant-numeric:tabular-nums}.warn{background:#fff1ce;color:#814610}#stats{justify-content:space-between}strong{font-size:24px;display:block}#name{overflow-wrap:anywhere}input[type=number]{width:75px;padding:8px}dialog{border:none;border-radius:15px} @media(max-width:800px){main{display:block}body{padding:10px}}
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;padding:24px;background:#f2f4f7;color:#17233c;font:15px system-ui}header,nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:23px;letter-spacing:-1px}b,h1 span{color:#982348}button,select,.file{cursor:pointer;border:1px solid #d6dae1;border-radius:9px;padding:10px;background:white;color:inherit;font:inherit;max-width:100%}button:hover,.on,.file{background:#192941;color:white}main{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin-top:18px}article{background:white;border-radius:16px;padding:18px;margin-bottom:16px;min-width:0}section{min-width:0}h2{font-size:17px;margin:0 0 15px}p,small{color:#56637a;line-height:1.5}iframe,video{border:0;width:100%;background:#101a2d;aspect-ratio:16/9;border-radius:12px}svg{width:100%}#list{max-height:620px;overflow:auto}#list div{display:flex;gap:5px;margin:5px 0}#list button[aria-current=true]{outline:3px solid #982348;outline-offset:-3px}#list button:first-child{flex:1;text-align:left;font-variant-numeric:tabular-nums}.warn{background:#fff1ce;color:#814610}#stats{justify-content:space-between}strong{font-size:24px;display:block}#name{overflow-wrap:anywhere}input[type=number]{width:75px;padding:8px}dialog{border:none;border-radius:15px} @media(max-width:800px){main{display:block}body{padding:10px}}
 </style>
 <style>[hidden]{display:none!important}#auth{max-width:430px;margin:9vh auto;padding:32px;border-top:6px solid #982348}#auth input{width:100%;padding:13px;border:1px solid #ced5df;border-radius:8px;margin:6px 0 18px;font:inherit}#auth button{width:100%;margin-bottom:8px}#msg{color:#982348}</style>
 <article id=auth><small>CV SANTA POLA · CUERPO TÉCNICO</small><h1>Volley<span>Vision</span></h1>
@@ -12,9 +12,9 @@
 <div id=workspace hidden><article class=line><b id=role></b><select aria-label="Versiones compartidas" id=versions></select><button id=openCloud>Abrir versión</button><button id=share>Compartir versión</button><button id=remove hidden>Eliminar versión</button><button id=logout>Cerrar sesión</button><span id=notice role=status></span></article>
 <header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
 <p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
-<article><h2>Revisión en vídeo</h2>
-<div id=drive hidden><div class=line><button class=on id=preview>Ver en Drive aquí</button><a id=external target=_blank rel="noopener noreferrer">Abrir en Drive ↗</a></div>
-<p id=position>Usa una cuenta de Google con acceso al vídeo. Si no carga aquí, ábrelo en Drive.</p>
+<article><h2>Revisión en vídeo</h2><p><label>Al pulsar un punto <select id=lead><option value="0">Ir al tiempo indicado</option><option value="12">Ver 12 s antes</option><option value="20">Ver 20 s antes</option></select></label></p>
+<div id=drive hidden><div class=line><button class=on id=preview>Ver desde el inicio</button><a id=external target=_blank rel="noopener noreferrer">Abrir en Drive ↗</a></div>
+<p id=position aria-live=polite>Usa una cuenta de Google con acceso al vídeo. Si no carga aquí, ábrelo en Drive.</p>
 <iframe hidden title="Vídeo privado de Google Drive" allow="fullscreen" id=player></iframe></div><video controls id=vid></video><p id=name></p><label class=file>Vincular MP4 local<input hidden type=file accept="video/mp4" id=videoFile></label><p id=hint>Elige la grabación original y pulsa un tiempo. La reproducción comienza 12 segundos antes del cambio de marcador.</p></article></section>
 <article id=points><h2 id=title></h2><div class=line><button id=filter>Solo incidencias</button><button onclick="edit(-1)">+ Lectura</button></div><p id=status></p><div id=list></div><small>Las correcciones duran hasta cerrar o recargar la página. Exporta el CSV para conservar una copia.</small></article></main>
 <dialog id=modal><form id=form><h2>Corregir marcador</h2><label>Segundo <input id=time type=number min=0 required></label><p><label id=aa></label> <input id=x type=number min=0 required></p><p><label id=bb></label> <input id=y type=number min=0 required></p><button>Guardar</button> <button type=button id=del>Eliminar</button> <button type=button onclick="modal.close()">Cancelar</button></form></dialog>
@@ -33,12 +33,18 @@ function stopFrame(){
  $('player').hidden=true
  $('player').removeAttribute('src')
 }
-$('preview').onclick=()=>{
+$('preview').onclick=()=>streamAt(0)
+function streamAt(second){
  if(!remote)return
  if(url)URL.revokeObjectURL(url)
  url=null
  $('vid').pause();$('vid').removeAttribute('src');$('vid').load();$('vid').hidden=true
- $('player').src=remote+'/preview';$('player').hidden=false
+ $('external').href=remote+'/view?t='+second
+ $('position').textContent='Inicio en '+clock(second)+' · Pulsa ▶ en el vídeo.'
+ const player=$('player')
+ player.hidden=false
+ player.src=remote+'/preview?t='+second
+ player.scrollIntoView({block:'center'})
 }
 function load(){
  g=data[$('match').selectedIndex];s=g.rows[0]?.[1]||1;only=false
@@ -51,14 +57,22 @@ function load(){
  $('position').textContent='Abre Drive con la cuenta autorizada. Si el vídeo no carga aquí, usa Abrir en Drive.'
  $('drive').hidden=!remote;$('vid').hidden=!!remote
  for(const id of ['scoreboard','points','downloadSet','sets'])$(id).hidden=!g.rows.length
- if(remote)$('hint').textContent='Con el MP4 local, cada punto salta al instante correspondiente. En Drive se indica el tiempo que debes buscar.'
+ if(remote)$('hint').textContent='Drive recarga el reproductor al saltar. Si no carga, abre el enlace con la cuenta autorizada.'
  if(!g.rows.length){$('hint').textContent='Vídeo disponible · Análisis del marcador pendiente.';return}
  if(ref?.pos===3)$('hint').textContent+=' Solo hay datos de los tres primeros sets.'
  draw()
 }
 $('match').onchange=load
 $('videoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.name!==g.file&&!confirm('Nombre distinto. ¿Usar este vídeo?'))return;if(url)URL.revokeObjectURL(url);stopFrame();$('vid').hidden=false;$('vid').src=url=URL.createObjectURL(f);$('hint').textContent='Vídeo vinculado. Pulsa una lectura para revisar.';e.target.value=''}
-function jump(t){if(!url&&remote){$('position').textContent='Busca '+clock(Math.max(0,t-12))+' en Drive para revisar el cambio de marcador de '+clock(t)+'.';$('drive').scrollIntoView({block:'center'});return}if(!url){$('hint').textContent='Vincula primero el archivo indicado.';$('hint').scrollIntoView();return}let v=$('vid');v.currentTime=Math.max(t-12,0);v.play();v.scrollIntoView({block:'nearest'})}
+function jump(t){
+ const second=Math.max(0,t-Number($('lead').value||0))
+ if(!url&&remote){streamAt(second);return}
+ if(!url){$('hint').textContent='Vincula primero el archivo indicado.';$('hint').scrollIntoView();return}
+ const v=$('vid')
+ v.currentTime=second
+ v.play()
+ v.scrollIntoView({block:'center'})
+}
 function rManual(t){return rows.find(r=>r[0]===t)?.[4]===1}
 function draw(){
  $('sets').replaceChildren()
@@ -86,7 +100,7 @@ function draw(){
  $('list').replaceChildren()
  rows.forEach(([t,_,a,b],i)=>{let j=changes[i];if(only&&j!==-1)return
  let d=document.createElement('div'),play=document.createElement('button'),fix=document.createElement('button')
- play.textContent='▶ '+clock(t)+'   ·   '+a+' – '+b+'   '+(j===-1?'Revisar':j===-2?'Inicio':g.names[j]);if(j===-1)play.className='warn';play.onclick=()=>jump(t);fix.textContent='Editar';fix.onclick=()=>edit(i);d.append(play,fix);$('list').append(d)})
+ play.textContent='▶ '+clock(t)+'   ·   '+a+' – '+b+'   '+(j===-1?'Revisar':j===-2?'Inicio':g.names[j]);if(j===-1)play.className='warn';play.onclick=()=>{for(const btn of $('list').querySelectorAll('[aria-current]'))btn.removeAttribute('aria-current');play.setAttribute('aria-current','true');jump(t)};fix.textContent='Editar';fix.onclick=()=>edit(i);d.append(play,fix);$('list').append(d)})
 }
 $('filter').onclick=()=>{only=!only;draw()}
 function edit(i){editing=i;let r=rows[i]||[Math.round($('vid').currentTime),s,0,0];$('time').value=r[0];$('x').value=r[2];$('y').value=r[3];$('aa').textContent=g.names[0];$('bb').textContent=g.names[1];$('del').hidden=i<0||rows.length===1;$('modal').showModal()}
