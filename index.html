@@ -13,9 +13,19 @@
 <header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
 <p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
 <article><h2>Revisión en vídeo</h2><p><label>Al pulsar un punto <select id=lead><option value="0">Ir al tiempo indicado</option><option value="12">Ver 12 s antes</option><option value="20">Ver 20 s antes</option></select></label></p>
-<div id=drive hidden><div class=line><button class=on id=preview>Ver desde el inicio</button><a id=external target=_blank rel="noopener noreferrer">Abrir en Drive ↗</a></div>
+<div id=drive hidden><div class=line><button class=on id=preview>Ver en Drive desde el inicio</button><a id=external target=_blank rel="noopener noreferrer">Abrir en Drive ↗</a></div>
 <p id=position aria-live=polite>Usa una cuenta de Google con acceso al vídeo. Si no carga aquí, ábrelo en Drive.</p>
-<iframe hidden title="Vídeo privado de Google Drive" allow="fullscreen" id=player></iframe></div><video controls id=vid></video><p id=name></p><label class=file>Vincular MP4 local<input hidden type=file accept="video/mp4" id=videoFile></label><p id=hint>Elige la grabación original y pulsa un tiempo. La reproducción comienza 12 segundos antes del cambio de marcador.</p></article></section>
+<iframe hidden title="Vídeo privado de Google Drive" allow="fullscreen" id=player></iframe></div><video controls playsinline preload="metadata" id=vid></video><div id=review hidden>
+<p id=nowPlaying aria-live="polite"></p>
+<div class=line><button id=prevPoint>← Anterior</button><button id=replayPoint class=on>↻ Repetir</button><button id=nextPoint>Siguiente →</button></div>
+</div><p id=name></p><label class=file>Vincular MP4 local<input hidden type=file multiple accept="video/mp4" id=videoFile></label>
+<button id=disconnect hidden>Desvincular vídeo</button>
+<small id=sourceCount aria-live=polite>Puedes seleccionar varios MP4 a la vez. Se vinculan por nombre.</small>
+<details id=connection><summary>Conectar vídeo del NAS por HTTPS</summary>
+<p>Usa un enlace directo temporal al MP4 que admita lectura por partes. Por defecto se conserva hasta recargar. No pegues credenciales ni enlaces al panel del NAS.</p>
+<label>Enlace privado <input style="max-width:95%" id=streamLink type=password autocomplete=off></label>
+<p><label><input id=rememberNAS type=checkbox> Recordar este MP4 de Tailscale en este navegador</label></p>
+<button id=connect>Conectar vídeo</button></details><p id=hint>Elige la grabación original y pulsa un tiempo. La reproducción comienza 12 segundos antes del cambio de marcador.</p></article></section>
 <article id=points><h2 id=title></h2><div class=line><button id=filter>Solo incidencias</button><button onclick="edit(-1)">+ Lectura</button></div><p id=status></p><div id=list></div><small>Las correcciones duran hasta cerrar o recargar la página. Exporta el CSV para conservar una copia.</small></article></main>
 <dialog id=modal><form id=form><h2>Corregir marcador</h2><label>Segundo <input id=time type=number min=0 required></label><p><label id=aa></label> <input id=x type=number min=0 required></p><p><label id=bb></label> <input id=y type=number min=0 required></p><button>Guardar</button> <button type=button id=del>Eliminar</button> <button type=button onclick="modal.close()">Cancelar</button></form></dialog>
 </div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script><script>
@@ -33,12 +43,42 @@ function stopFrame(){
  $('player').hidden=true
  $('player').removeAttribute('src')
 }
-$('preview').onclick=()=>streamAt(0)
+let selected=-1, pointButtons=[]
+function clearPoint(){
+ if(pointButtons[selected])pointButtons[selected].removeAttribute('aria-current')
+ selected=-1
+ $('review').hidden=true
+}
+function showPoint(i){
+ const btn=pointButtons[i]
+ if(!btn)return
+ clearPoint()
+ selected=i
+ btn.setAttribute('aria-current','true')
+ const [t,,a,b]=rows[i]
+ $('nowPlaying').textContent='Set '+s+' · '+a+' – '+b+' · '+clock(t)+' · '+(changes[i]===-1?'Revisar':changes[i]===-2?'Inicio':g.names[changes[i]])
+ $('prevPoint').disabled=!pointButtons.slice(0,i).some(Boolean)
+ $('nextPoint').disabled=!pointButtons.slice(i+1).some(Boolean)
+ $('review').hidden=false
+ btn.scrollIntoView({block:'nearest'})
+ jump(t)
+}
+function stepPoint(dir){
+ if(selected<0)return
+ for(let i=selected+dir;i>=0&&i<rows.length;i+=dir){
+  if(pointButtons[i])return showPoint(i)
+ }
+}
+$('prevPoint').onclick=()=>stepPoint(-1)
+$('nextPoint').onclick=()=>stepPoint(1)
+$('replayPoint').onclick=()=>showPoint(selected)
+$('preview').onclick=()=>{clearPoint();streamAt(0)}
 function streamAt(second){
  if(!remote)return
- if(url)URL.revokeObjectURL(url)
- url=null
- $('vid').pause();$('vid').removeAttribute('src');$('vid').load();$('vid').hidden=true
+ releaseMedia()
+ sources.delete(g.file)
+ $('disconnect').hidden=true
+ $('vid').hidden=true
  $('external').href=remote+'/view?t='+second
  $('position').textContent='Inicio en '+clock(second)+' · Pulsa ▶ en el vídeo.'
  const player=$('player')
@@ -47,8 +87,9 @@ function streamAt(second){
  player.scrollIntoView({block:'center'})
 }
 function load(){
+ clearPoint()
  g=data[$('match').selectedIndex];s=g.rows[0]?.[1]||1;only=false
- $('vid').removeAttribute('src');$('vid').load();if(url)URL.revokeObjectURL(url)
+ releaseMedia();$('streamLink').value='';$('disconnect').hidden=true
  $('name').textContent=g.file;$('hint').textContent='Vincula el MP4 indicado para ver las jugadas. Los tiempos indican cambios de marcador, no el inicio del saque.'
  url=null;stopFrame()
  const ref=library.find(v=>v.archivo===g.file)
@@ -58,23 +99,123 @@ function load(){
  $('drive').hidden=!remote;$('vid').hidden=!!remote
  for(const id of ['scoreboard','points','downloadSet','sets'])$(id).hidden=!g.rows.length
  if(remote)$('hint').textContent='Drive recarga el reproductor al saltar. Si no carga, abre el enlace con la cuenta autorizada.'
- if(!g.rows.length){$('hint').textContent='Vídeo disponible · Análisis del marcador pendiente.';return}
+ $('rememberNAS').checked=false
+ if(!sources.has(g.file)){
+  try{
+   const saved=localStorage.getItem(nasKey())
+   if(saved&&isNAS(saved))sources.set(g.file,saved)
+  }catch{}
+ }
+ if(sources.has(g.file))connectMedia(sources.get(g.file))
+ if(!g.rows.length&&!url){$('hint').textContent='Vídeo disponible · Análisis del marcador pendiente.';return}
+ if(!g.rows.length)return
  if(ref?.pos===3)$('hint').textContent+=' Solo hay datos de los tres primeros sets.'
  draw()
 }
 $('match').onchange=load
-$('videoFile').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.name!==g.file&&!confirm('Nombre distinto. ¿Usar este vídeo?'))return;if(url)URL.revokeObjectURL(url);stopFrame();$('vid').hidden=false;$('vid').src=url=URL.createObjectURL(f);$('hint').textContent='Vídeo vinculado. Pulsa una lectura para revisar.';e.target.value=''}
+const sources=new Map()
+function nasKey(){return 'vv-nas/'+g.file}
+function isNAS(link){
+ const u=new URL(directURL(link))
+ return u.hostname.endsWith('.ts.net')&&u.port==='8443'&&/^\/[a-zA-Z0-9_-]+\.mp4$/i.test(u.pathname)&&u.href===u.origin+u.pathname
+}
+function forgetNAS(){
+ try{localStorage.removeItem(nasKey())}catch{}
+}
+function directURL(raw){
+ const address=new URL(raw)
+ if(address.protocol!=='https:'||address.username||address.password||address.hostname==='drive.google.com')throw Error()
+ return address.href
+}
+function releaseMedia(){
+ const v=$('vid')
+ v.onerror=v.onloadedmetadata=null
+ v.pause()
+ v.removeAttribute('src')
+ v.load()
+ if(url?.startsWith('blob:'))URL.revokeObjectURL(url)
+ url=null
+}
+function connectMedia(source){
+ releaseMedia()
+ stopFrame()
+ clearPoint()
+ const v=$('vid'),online=typeof source==='string'
+ url=online?source:URL.createObjectURL(source)
+ v.hidden=false
+ $('disconnect').hidden=false
+ $('hint').textContent=online?'Conectando al vídeo privado…':'MP4 vinculado. Elige un punto.'
+ v.onerror=()=>{
+  $('hint').textContent='No se pudo leer el vídeo. Si usas el NAS, comprueba Tailscale y el permiso de red local del navegador. Revisa el permiso, el formato y la vigencia del enlace. Puedes volver a Drive o vincular el MP4.'
+ }
+ v.onloadedmetadata=()=>{
+  if(online)$('hint').textContent=(isNAS(source)?'NAS conectado':'Vídeo conectado')+' · '+clock(Math.floor(v.duration))+'. Pulsa un punto para revisarlo.'
+ }
+ v.src=url
+}
+$('connect').onclick=()=>{
+ let source
+ try{source=directURL($('streamLink').value.trim())}
+ catch{$('hint').textContent='Usa un enlace HTTPS directo al vídeo, sin usuario ni contraseña. Para Drive usa su propio botón.';return}
+ if($('rememberNAS').checked){
+  if(!isNAS(source)){
+   $('hint').textContent='Solo se pueden recordar enlaces de Tailscale al puerto 8443 con un nombre de MP4 simple, sin parámetros.'
+   return
+  }
+  try{localStorage.setItem(nasKey(),source)}
+  catch{$('hint').textContent='No se pudo guardar el enlace. Desmarca Recordar y vuelve a conectar.';return}
+ }else forgetNAS()
+ $('rememberNAS').checked=false
+ $('streamLink').value=''
+ sources.set(g.file,source)
+ connectMedia(source)
+ $('connection').open=false
+}
+$('disconnect').onclick=()=>{
+ forgetNAS()
+ sources.delete(g.file)
+ releaseMedia()
+ clearPoint()
+ $('disconnect').hidden=true
+ $('vid').hidden=!!remote
+ $('hint').textContent='Fuente desvinculada. Selecciona otro vídeo o usa Drive si está disponible.'
+}
+$('videoFile').onchange=e=>{
+ const files=Array.from(e.target.files)
+ e.target.value=''
+ if(!files.length)return
+ if(files.length===1){
+  if(files[0].name!==g.file&&!confirm('Nombre distinto. ¿Usar este vídeo?'))return
+  sources.set(g.file,files[0])
+ }else{
+  let count=0
+  for(const match of data){
+   const found=files.filter(f=>f.name===match.file)
+   if(found.length===1){sources.set(match.file,found[0]);count++}
+  }
+  $('sourceCount').textContent=count+' partidos vinculados por nombre en esta sesión.'
+  if(!files.includes(sources.get(g.file)))return
+ }
+ connectMedia(sources.get(g.file))
+}
 function jump(t){
  const second=Math.max(0,t-Number($('lead').value||0))
  if(!url&&remote){streamAt(second);return}
  if(!url){$('hint').textContent='Vincula primero el archivo indicado.';$('hint').scrollIntoView();return}
  const v=$('vid')
+ if(Number.isFinite(v.duration)&&second>=v.duration){
+  $('hint').textContent='La marca supera la duración del vídeo. Comprueba el partido vinculado.'
+  return
+ }
  v.currentTime=second
- v.play()
+ v.play()?.catch(err=>{
+  if(err.name!=='AbortError'&&url)$('hint').textContent='Pulsa ▶ en el reproductor. Si no arranca, comprueba el archivo MP4.'
+ })
  v.scrollIntoView({block:'center'})
 }
 function rManual(t){return rows.find(r=>r[0]===t)?.[4]===1}
 function draw(){
+ clearPoint();pointButtons=[]
  $('sets').replaceChildren()
  for(let n of new Set(g.rows.map(r=>r[1]))){let b=document.createElement('button');b.textContent='Set '+n;b.className=n===s?'on':'';b.onclick=()=>{s=n;draw()};$('sets').append(b)}
  key='vv2/'+namespace+'/'+g.file+'/'+s
@@ -90,7 +231,7 @@ function draw(){
  $('stats').replaceChildren();$('streak').replaceChildren()
  g.names.forEach((team,j)=>{
  let d=document.createElement('div');d.style.color=colors[j];d.textContent=team;let num=document.createElement('strong');num.textContent=end[j+2];d.append(num);$('stats').append(d)
- let b=document.createElement('button');b.textContent=team+' · mejor racha +'+best[j];b.onclick=()=>jump(at[j]);b.disabled=!best[j];$('streak').append(b)
+ let b=document.createElement('button');b.textContent=team+' · mejor racha +'+best[j];b.onclick=()=>{if(only){only=false;draw()}showPoint(rows.findIndex(r=>r[0]===at[j]))};b.disabled=!best[j];$('streak').append(b)
  rows.forEach((r,i)=>{if(i)svg+='<line stroke="'+colors[j]+'" stroke-width="2.6" '+(changes[i]===-1?'stroke-dasharray="3 4"':'')+' x1="'+X(i-1)+'" y1="'+Y(rows[i-1][j+2])+'" x2="'+X(i)+'" y2="'+Y(r[j+2])+'"/>'})
  })
  $('chart').innerHTML=svg
@@ -100,7 +241,7 @@ function draw(){
  $('list').replaceChildren()
  rows.forEach(([t,_,a,b],i)=>{let j=changes[i];if(only&&j!==-1)return
  let d=document.createElement('div'),play=document.createElement('button'),fix=document.createElement('button')
- play.textContent='▶ '+clock(t)+'   ·   '+a+' – '+b+'   '+(j===-1?'Revisar':j===-2?'Inicio':g.names[j]);if(j===-1)play.className='warn';play.onclick=()=>{for(const btn of $('list').querySelectorAll('[aria-current]'))btn.removeAttribute('aria-current');play.setAttribute('aria-current','true');jump(t)};fix.textContent='Editar';fix.onclick=()=>edit(i);d.append(play,fix);$('list').append(d)})
+ play.textContent='▶ '+clock(t)+'   ·   '+a+' – '+b+'   '+(j===-1?'Revisar':j===-2?'Inicio':g.names[j]);if(j===-1)play.className='warn';pointButtons[i]=play;play.onclick=()=>showPoint(i);fix.textContent='Editar';fix.onclick=()=>edit(i);d.append(play,fix);$('list').append(d)})
 }
 $('filter').onclick=()=>{only=!only;draw()}
 function edit(i){editing=i;let r=rows[i]||[Math.round($('vid').currentTime),s,0,0];$('time').value=r[0];$('x').value=r[2];$('y').value=r[3];$('aa').textContent=g.names[0];$('bb').textContent=g.names[1];$('del').hidden=i<0||rows.length===1;$('modal').showModal()}
