@@ -19,7 +19,7 @@
 <p id=nowPlaying aria-live="polite"></p>
 <div class=line><button id=prevPoint>← Anterior</button><button id=replayPoint class=on>↻ Repetir</button><button id=nextPoint>Siguiente →</button></div>
 </div><p id=name></p><label class=file>Vincular MP4 local<input hidden type=file multiple accept="video/mp4" id=videoFile></label>
-<button id=disconnect hidden>Desvincular vídeo</button>
+<button id=disconnect hidden>Desvincular vídeo local o privado</button>
 <small id=sourceCount aria-live=polite>Puedes seleccionar varios MP4 a la vez. Se vinculan por nombre.</small>
 <details id=connection><summary>Conectar vídeo del NAS por HTTPS</summary>
 <p>Usa un enlace directo temporal al MP4 que admita lectura por partes. Por defecto se conserva hasta recargar. No pegues credenciales ni enlaces al panel del NAS.</p>
@@ -106,7 +106,10 @@ function load(){
    if(saved&&isNAS(saved))sources.set(g.file,saved)
   }catch{}
  }
- if(sources.has(g.file))connectMedia(sources.get(g.file))
+ let shared=''
+ try{if(ref?.nas_url&&isNAS(ref.nas_url))shared=ref.nas_url}catch{}
+ const source=sources.get(g.file)||shared
+ if(source)connectMedia(source)
  if(!g.rows.length&&!url){$('hint').textContent='Vídeo disponible · Análisis del marcador pendiente.';return}
  if(!g.rows.length)return
  if(ref?.pos===3)$('hint').textContent+=' Solo hay datos de los tres primeros sets.'
@@ -145,11 +148,19 @@ function connectMedia(source){
  v.hidden=false
  $('disconnect').hidden=false
  $('hint').textContent=online?'Conectando al vídeo privado…':'MP4 vinculado. Elige un punto.'
+ if(remote)$('position').textContent='Drive disponible como alternativa.'
  v.onerror=()=>{
+  if(online&&remote){
+   releaseMedia()
+   v.hidden=true
+   $('hint').textContent='NAS o vídeo privado no disponible. Comprueba Tailscale. Elige un punto para verlo en Drive o pulsa Ver en Drive.'
+   if(selected>=0&&rows[selected])jump(rows[selected][0])
+   return
+  }
   $('hint').textContent='No se pudo leer el vídeo. Si usas el NAS, comprueba Tailscale y el permiso de red local del navegador. Revisa el permiso, el formato y la vigencia del enlace. Puedes volver a Drive o vincular el MP4.'
  }
  v.onloadedmetadata=()=>{
-  if(online)$('hint').textContent=(isNAS(source)?'NAS conectado':'Vídeo conectado')+' · '+clock(Math.floor(v.duration))+'. Pulsa un punto para revisarlo.'
+  if(online)$('hint').textContent=(isNAS(source)?'NAS conectado':'Vídeo conectado')+' · '+clock(Math.floor(v.duration))+(g.rows.length?'. Pulsa un punto para revisarlo.':' · Solo vídeo, sin marcador.')
  }
  v.src=url
 }
@@ -276,4 +287,4 @@ function snapshot(){return data.filter(m=>m.rows.length).map(m=>({...m,rows:[...
 function backup(){const out=snapshot()
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='ProyectoVolley.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-</script><script src="./auth.js?v=04"></script></html>
+</script><script src="./auth.js?v=05"></script></html>

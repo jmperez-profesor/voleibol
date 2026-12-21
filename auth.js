@@ -44,7 +44,10 @@ if(!endpoint||!publicKey||!window.supabase){
   $('role').textContent=member.perfil==='admin'?'Administrador':'Carlos · Entrenador'
   $('remove').hidden=member.perfil!=='admin'
   $('auth').hidden=true;$('workspace').hidden=false;await refresh()
-  const {data:videos,error:problem}=await client.from('vv_videos').select('pos,archivo,equipos,drive_id').order('pos')
+  const catalogRows=fields=>client.from('vv_videos').select(fields).order('pos')
+  const fields='pos,archivo,equipos,drive_id'
+  let {data:videos,error:problem}=await catalogRows(fields+',nas_url')
+  if(problem)({data:videos,error:problem}=await catalogRows(fields))
   library=videos||[]
   if($('versions').value)await $('openCloud').onclick()
   else if(library.length)openProject([])
