@@ -12,7 +12,11 @@
 <div id=workspace hidden><article class=line><b id=role></b><select aria-label="Versiones compartidas" id=versions></select><button id=openCloud>Abrir versión</button><button id=share>Compartir versión</button><button id=remove hidden>Eliminar versión</button><button id=logout>Cerrar sesión</button><span id=notice role=status></span></article>
 <header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
 <p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
-<article><h2>Revisión en vídeo</h2><p><label>Al pulsar un punto <select id=lead><option value="0">Ir al tiempo indicado</option><option value="12">Ver 12 s antes</option><option value="20">Ver 20 s antes</option></select></label></p>
+<article><h2>Revisión en vídeo</h2>
+<button hidden id=ballOpen class=on>Seguimiento del balón · Set 1 · 7 jugadas</button>
+<dialog id=ballDialog style="width:min(96vw,1150px);max-width:96vw;padding:8px;background:#0c1625">
+<button onclick="$('ballDialog').close()">Cerrar visor</button>
+<iframe id=ballFrame title="Seguimiento del balón" style="display:block;width:100%;height:80vh;border:none"></iframe></dialog><p><label>Al pulsar un punto <select id=lead><option value="0">Ir al tiempo indicado</option><option value="12">Ver 12 s antes</option><option value="20">Ver 20 s antes</option></select></label></p>
 <div id=drive hidden><div class=line><button class=on id=preview>Ver en Drive desde el inicio</button><a id=external target=_blank rel="noopener noreferrer">Abrir en Drive ↗</a></div>
 <p id=position aria-live=polite>Usa una cuenta de Google con acceso al vídeo. Si no carga aquí, ábrelo en Drive.</p>
 <iframe hidden title="Vídeo privado de Google Drive" allow="fullscreen" id=player></iframe></div><video controls playsinline preload="metadata" id=vid></video><div id=review hidden>
@@ -86,9 +90,15 @@ function streamAt(second){
  player.src=remote+'/preview?t='+second
  player.scrollIntoView({block:'center'})
 }
+$('ballOpen').onclick=()=>{
+ if(!$('vid').getAttribute('src')){ $('hint').textContent='Para ver el seguimiento activa Tailscale y vuelve a elegir el partido o vincula el MP4 local.'; $('hint').scrollIntoView();return }
+ $('vid').pause();stopFrame();$('ballFrame').src='./balon.html';$('ballDialog').showModal()
+}
+$('ballDialog').onclose=()=>$('ballFrame').removeAttribute('src')
 function load(){
  clearPoint()
  g=data[$('match').selectedIndex];s=g.rows[0]?.[1]||1;only=false
+ $('ballOpen').hidden=!/x[aàá]tiva/i.test([g.file,...g.names].join(' '))
  releaseMedia();$('streamLink').value='';$('disconnect').hidden=true
  $('name').textContent=g.file;$('hint').textContent='Vincula el MP4 indicado para ver las jugadas. Los tiempos indican cambios de marcador, no el inicio del saque.'
  url=null;stopFrame()
