@@ -1,0 +1,92 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>VolleyVision · Mapa de ataque</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:20px;max-width:1220px;background:#0b1524;color:#edf6ff;font:16px/1.48 system-ui}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}small,b{color:#7ee6d1}h1{font-size:clamp(23px,3vw,34px);margin:10px 0 0}h2{font-size:20px;margin:6px 0}p{color:#c4d2e3;margin:6px 0 12px}button,select{background:#203850;color:white;font:inherit;cursor:pointer;border:1px solid #45627d;border-radius:8px;padding:8px}button:hover,select:hover{border-color:white}.sel,#hit{background:#82e8d1;color:#102637}main{display:grid;grid-template-columns: minmax(270px, .92fr) minmax(0,1.8fr);gap:16px;margin:14px 0}article,aside{padding:16px;background:#14263b;border-radius:15px;min-width:0}svg{width:100%;max-height:490px}svg text{text-anchor:middle;fill:white;font:600 11px system-ui}svg .num{fill:#132234;font-size:13px}g[role]{cursor:pointer}video,canvas{display:block;width:100%;border-radius:8px}canvas{position:absolute;inset:0;pointer-events:none}footer{margin:10px 0}#list{margin:10px 0}#list button{flex:1;white-space:nowrap}#score{font-variant-numeric:tabular-nums}#summary{border-left:4px solid #f4c368}#band{color:#f4c368}input{accent-color:#7ee6d1}details{margin-top:14px}summary{cursor:pointer} @media(max-width:760px){main{grid-template-columns:1fr}svg{max-height:325px}body{padding:10px}}
+</style>
+<header><small>VOLLEYVISION　/　CV SANTA POLA</small><small>SET 1　·　USO INTERNO</small></header>
+<h1>¿Cómo defender las bandas de Xàtiva?</h1>
+<p>Seis ataques seleccionados. Xàtiva aparece en primer plano y Santa Pola al fondo. Cada número abre el vídeo de esa jugada.</p>
+<nav><select id=side aria-label="Banda de ataque"><option value=0>Ambas bandas</option><option value=2>Zona 2 · derecha</option><option value=4>Zona 4 · izquierda</option></select>
+<select id=win aria-label="Ganador del punto"><option value=0>Todos los puntos</option><option value=1>Punto de Xàtiva</option><option value=2>Punto de Santa Pola</option></select><button id=reset>Ver las seis</button><b id=count></b></nav>
+<main><article><small>MAPA ORIENTATIVO · VISTA DE CÁMARA</small>
+<svg viewBox="0 0 300 482" aria-label="Direcciones aproximadas de ataque">
+<defs><marker id=tip markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="#fff" d="M0 0L5 2.5L0 5Z"/></marker></defs>
+<rect x=42 y=25 width=216 height=432 rx=2 fill="#216c70"/><path fill="#247d7a" d="M42 169H258V313H42Z"/>
+<path stroke="#d3f0e9" fill="none" stroke-width="2" d="M42 25H258V457H42ZM42 169H258M42 313H258"/>
+<path stroke="#aad7d2" stroke-dasharray="4 6" opacity=".6" d="M114 25V457M186 25V457"/>
+<path stroke="white" stroke-width="4" d="M32 241H268"/>
+<text x=150 y=16>SANTA POLA</text><text x=150 y=475>XÀTIVA</text><text x=282 y=245>Red</text>
+<g id=zones></g><g id=arrows></g></svg>
+<p>Las flechas indican el recorrido aparente hacia el primer cambio de dirección. La profundidad es esquemática. Los trazos discontinuos señalan contactos dudosos.</p>
+<small>La numeración de las zonas se gira para el equipo del fondo. La flecha de bloqueo regresa al campo de Xàtiva.</small>
+</article>
+<article><nav id=list></nav><section id=detail>
+<header><b id=band></b><small id=score></small></header><h2 id=title></h2>
+<div style="position:relative"><video controls playsinline muted id=v></video><canvas width=640 height=360 id=c></canvas></div>
+<footer><button id=hit>Ir al remate</button><button id=slow>Ver a cámara lenta</button><button id=touch>Ver respuesta</button><button id=result>Ver marcador</button></footer>
+<label><input type=checkbox checked id=show> Rastro del balón</label>　<small>Verde · manual</small>　<span style="color:#ffcb72">Amarillo · detector</span>
+<p id=note></p><b id=out></b>
+</section><p id=empty hidden>No hay jugadas con estos filtros. Pulsa «Ver las seis».</p>
+</article></main>
+<aside id=summary><small>PROPUESTA PARA CARLOS</small><h2 id=topic></h2><p id=idea></p></aside>
+<details><summary>Qué se ha comprobado</summary><p>El marcador se leyó antes y después de cada secuencia, en orden Xàtiva – Santa Pola. El vídeo abre el partido completo en el momento de cada ataque. Se pausa al actualizarse el marcador. El instante del golpe es aproximado. El rastro combina marcas manuales y estimaciones a 10 Hz. Se corta ante huecos y saltos grandes. Las flechas se trazaron al revisar el vídeo y representan sectores amplios, sin calcular el punto de caída. Un contacto defensivo puede ir seguido de un punto del rival. Esta selección de seis jugadas no permite calcular la eficacia por zona ni la frecuencia de ataque del set.</p></details>
+<script>
+const games=[{"n": 4115, "p": [[376, 138, 0], [374, 106, 0], [373, 77, 0], [370, 53, 0], [368, 33, 0], [365, 16, 0], [362, 5, 0], null, null, null, [348, 2, 0], [345, 6, 0], [341, 18, 0], [338, 33, 0], [335, 51, 0], [331, 68, 0], [328, 88, 0], [330, 97, 1], [340, 74, 0], [348, 56, 0], [359, 45, 0], [367, 31, 0], [376, 23, 0], [385, 18, 0], [394, 17, 0], [402, 20, 0], [407, 23, 0], [417, 35, 0], [424, 48, 0], [429, 62, 0], [435, 79, 1], [409, 83, 0], [383, 87, 1], [360, 96, 0], [340, 105, 0], null, null, [293, 117, 1], [284, 107, 1], [270, 98, 1], [261, 89, 1], null, null, null, null, null, null, [232, 97, 1], [233, 100, 1], [232, 97, 1], null]}, {"n": 5509, "p": [[218, 60, 0], [220, 41, 0], [221, 25, 0], [223, 13, 0], [224, 4, 0], [226, 2, 0], null, [231, 2, 0], [233, 5, 0], [236, 15, 0], [240, 33, 0], [241, 38, 0], [244, 55, 0], [247, 80, 0], [250, 105, 1], [257, 91, 1], [271, 68, 0], [284, 48, 0], [295, 31, 0], [308, 16, 0], [319, 5, 0], null, null, null, [364, 2, 0], [374, 6, 0], [384, 17, 0], [393, 31, 0], [401, 47, 0], [408, 66, 0], [403, 77, 1], [369, 84, 0], [348, 91, 1], [330, 98, 1], [324, 102, 1], [332, 96, 0], [343, 87, 0], [354, 82, 0], [365, 78, 0], [378, 76, 0], [391, 77, 0], [406, 79, 0], [421, 87, 0], [439, 94, 1], [458, 116, 1], [466, 129, 1], [495, 161, 1], [522, 203, 1], [536, 235, 1], [552, 229, 1], [567, 218, 0]]}, {"n": 11299, "p": [[346, 14, 0], null, null, null, null, null, null, null, null, null, [281, 6, 0], [275, 29, 0], [271, 46, 0], [264, 83, 1], [258, 111, 1], [259, 119, 1], [273, 85, 1], [280, 65, 1], [296, 40, 0], [306, 21, 0], [317, 6, 0], null, null, null, null, null, [374, 8, 0], [381, 22, 0], [385, 32, 0], [393, 56, 0], [399, 73, 1], [369, 84, 1], [331, 85, 1], [314, 84, 1], [296, 80, 1], [276, 85, 0], null, [243, 96, 1], [227, 102, 1], [220, 91, 1], [214, 85, 1], [204, 72, 1], [202, 72, 1], [196, 69, 0], null, null, null, null, null, null, null]}, {"n": 5872, "p": [[361, 106, 1], [367, 129, 1], [371, 128, 1], [368, 95, 0], [366, 78, 0], [363, 50, 0], [359, 32, 0], [357, 24, 0], [354, 12, 0], [352, 9, 0], [348, 9, 0], [344, 13, 0], [341, 22, 0], [338, 32, 0], [335, 46, 0], [333, 61, 0], [331, 79, 0], [330, 91, 1], [336, 76, 0], [341, 64, 0], [351, 46, 0], [356, 38, 0], [367, 24, 0], [376, 18, 0], [382, 16, 0], [388, 18, 0], [396, 22, 0], [401, 30, 0], [407, 42, 0], [412, 56, 0], [416, 72, 0], null, [359, 87, 0], [361, 82, 0], null, null, [286, 91, 0], [274, 77, 0], [267, 70, 0], [254, 61, 0], [246, 57, 0], [238, 56, 0], [230, 58, 0], [225, 64, 0], [220, 59, 0], [214, 60, 0], null, null, null, null, null]}, {"n": 6097, "p": [[332, 89, 1], [332, 77, 0], [331, 61, 0], [330, 49, 0], [329, 37, 0], [329, 26, 0], [328, 18, 0], [327, 13, 0], [326, 10, 0], [324, 8, 0], [324, 10, 0], [322, 16, 0], [321, 23, 0], [319, 35, 0], [316, 48, 0], [316, 63, 0], null, null, [307, 84, 1], [291, 65, 0], [279, 52, 0], [268, 42, 0], [257, 34, 0], [251, 31, 0], [235, 27, 0], [225, 28, 0], [215, 33, 0], [205, 40, 0], [196, 50, 0], [187, 63, 0], [186, 67, 1], [209, 81, 1], [219, 80, 1], [225, 85, 1], [236, 85, 1], [245, 93, 1], [253, 106, 1], [259, 114, 1], null, null, [278, 98, 1], [281, 92, 1], null, null, [298, 86, 0], null, null, null, null, null, null]}, {"n": 7278, "p": [null, null, null, null, null, null, [292, 7, 0], [280, 33, 0], [269, 61, 0], null, [250, 128, 0], [244, 165, 0], null, [223, 104, 0], [212, 62, 0], [203, 28, 0], null, null, null, null, null, null, null, null, null, null, null, [140, 6, 0], [139, 27, 0], [139, 51, 0], [139, 76, 0], [179, 80, 1], [181, 80, 1], [195, 80, 1], [205, 88, 1], [217, 96, 1], [236, 114, 1], [254, 135, 0], [271, 157, 1], [295, 194, 1], [317, 238, 1], [337, 264, 1], [360, 249, 1], [382, 244, 0], [406, 242, 0], [431, 246, 0], null, null, null, null, null]}],$=id=>document.getElementById(id),v=$('v'),ctx=$('c').getContext('2d')
+const info=[
+[2,'10–7','11–7',.6,'Defensa en el centro','El balón baja hacia la defensora central y vuelve a subir hacia la izquierda de la imagen. Fíjate en el espacio entre el bloqueo y la segunda línea.','M220 271Q194 176 150 113',151,91],
+[2,'12–9','13–9',.4,'Cambio de dirección hacia la derecha','La trayectoria se invierte cuando el balón llega al centro. La red dificulta distinguir el contacto exacto. Sigue el segundo toque y la salida lateral.','M229 282Q221 210 163 145',171,128],
+[2,'22–17','23–17',.8,'Diagonal hacia la izquierda de la imagen','El balón pasa hacia el sector izquierdo de Santa Pola y vuelve a elevarse cerca de la defensora. Compara su primer paso con el de la jugada 1.','M213 277Q183 199 81 140',70,125],
+[2,'13–9','14–9',.55,'Paso junto al bloqueo','Faltan marcas en el cruce de la red. El balón reaparece hacia el centro y se eleva a la izquierda. No se distingue con seguridad quién lo desvía.','M237 273Q221 226 149 205',129,200],
+[4,'14–9','15–9',.8,'Balón corto detrás del bloqueo','El balón desciende hacia la izquierda de la imagen y vuelve a subir junto a la defensora. Observa quién intenta mantenerlo en juego.','M75 280Q85 226 108 176',95,163],
+[4,'15–11','15–12',.12,'Retorno tras un posible bloqueo','El balón cambia de dirección junto a las manos de Santa Pola y regresa al campo de Xàtiva. Es compatible con un bloqueo. La toma no permite identificar la mano que lo toca.','M50 271L75 232Q105 292 147 362',154,381]]
+const fmt=n=>Math.floor(n/600)+':'+String(Math.floor(n/10)%60).padStart(2,'0')+','+n%10
+let current=-1,active=[]
+;[[1,6,5],[2,3,4],[4,3,2],[5,6,1]].forEach((row,j)=>row.forEach((z,i)=>$('zones').insertAdjacentHTML('beforeend','<text opacity=".75" x="'+(78+i*72)+'" y="'+[47,227,304,439][j]+'">'+z+'</text>')))
+const media=parent!==window?parent.document.getElementById('vid')?.getAttribute('src'):null
+let start=0,finish=0
+v.onerror=()=>{$('note').textContent='Comprueba Tailscale o vincula el MP4 original desde VolleyVision.'}
+v.ontimeupdate=()=>{if(!v.paused&&v.currentTime>=finish)v.pause()}
+function select(i){
+ v.pause();current=i;let d=info[i],g=games[i]
+ $('title').textContent=d[4];$('note').textContent=d[5];$('score').textContent=d[1]+' → '+d[2];$('band').textContent='Jugada '+(i+1)+' · Zona '+d[0]+' · '+fmt(g.n)
+ $('out').textContent='Punto de '+(i===5?'Santa Pola':'Xàtiva')+' · '+d[2]
+ $('topic').textContent=d[0]===2?'Coordinar el bloqueo y la defensa central':'Cubrir el espacio corto tras el bloqueo'
+ $('idea').textContent=d[0]===2?'Alternad las jugadas 1 y 3. Parad el vídeo en el golpe y comparad dónde espera la defensora de zona 6. En pista, alternad diagonal y línea desde la misma colocación y contad cuántos primeros contactos permiten contraatacar.':'Comparad las jugadas 5 y 6. En pista, repetid el ataque desde zona 4, alternando una pelota corta y un remate fuerte. Antes del saque, acordad quién se adelanta si el balón roza el bloqueo.'
+ start=g.n/10-2.5;finish=[417,557,1137,593,615,733][i]+.8;ctx.clearRect(0,0,640,360)
+ if(media){
+ v.onloadedmetadata=()=>go(2.5)
+ if(!v.getAttribute('src'))v.src=media
+ else if(v.readyState)go(2.5)
+ }else $('note').textContent='Abre el partido de Xàtiva en VolleyVision.'
+ render()
+}
+function render(){
+ $('list').replaceChildren();$('arrows').replaceChildren()
+ for(let i of active){
+  let b=document.createElement('button');b.textContent=(i+1)+' · '+fmt(games[i].n);b.className=i===current?'sel':'';b.onclick=()=>select(i);$('list').append(b)
+ }
+ for(let i of [...active.filter(x=>x!==current),current]){
+  let d=info[i],color=i===current?'#ffcd70':'#b4ede6'
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('role','button');g.setAttribute('tabindex','0');g.setAttribute('aria-label','Jugada '+(i+1));g.setAttribute('opacity',i===current?1:.64)
+  g.innerHTML='<path d="'+d[6]+'" stroke="'+color+'" stroke-width="'+(i===current?4:2)+'" fill="none" stroke-dasharray="'+([1,3,5].includes(i)?'7 4':'none')+'" marker-end="url(#tip)"/><circle cx="'+d[7]+'" cy="'+d[8]+'" r="13" fill="'+color+'"/><text class="num" x="'+d[7]+'" y="'+(d[8]+4)+'">'+(i+1)+'</text>'
+  g.onclick=()=>select(i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(i)}};$('arrows').append(g)
+ }
+}
+function filter(){
+ let a=+$('side').value,w=+$('win').value
+ active=games.map((_,i)=>i).filter(i=>(!a||info[i][0]===a)&&(!w||w===(i===5?2:1)))
+ $('count').textContent=active.length+' de 6';$('empty').hidden=!!active.length;$('detail').hidden=$('summary').hidden=!active.length
+ if(active.length)select(active.includes(current)?current:active[0]);else{v.pause();$('list').replaceChildren();$('arrows').replaceChildren()}
+}
+$('side').onchange=$('win').onchange=filter;$('reset').onclick=()=>{$('side').value=$('win').value=0;filter()}
+function go(s,speed=0){if(!v.readyState)return;v.pause();v.currentTime=start+s;v.playbackRate=speed||1;if(speed)v.play()}
+$('hit').onclick=()=>go(2.5);$('touch').onclick=()=>go(2.5+info[current][3]);$('slow').onclick=()=>go(1.5,.5);$('result').onclick=()=>go(finish-start-.2)
+function draw(){
+ ctx.clearRect(0,0,640,360)
+ let j=Math.round((v.currentTime-start)*10)+5,a=games[current].p,p=a[j]
+ if(!$('show').checked||!p||v.seeking)return
+ ctx.beginPath();ctx.moveTo(p[0],p[1])
+ for(let k=j-1;k>=Math.max(0,j-6);k--){let q=a[k],r=a[k+1];if(!q||Math.hypot(q[0]-r[0],q[1]-r[1])>60)break;ctx.lineTo(q[0],q[1])}
+ ctx.lineWidth=2;ctx.strokeStyle='#ffcb72';ctx.stroke();ctx.beginPath();ctx.arc(p[0],p[1],11,0,7);ctx.lineWidth=4;ctx.strokeStyle='#112237';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle=p[2]?'#72ffbc':'#ffcb72';ctx.stroke()
+}
+filter();v.onseeked=v.onpause=$('show').onchange=draw;setInterval(()=>{if(!v.paused)draw()},35)
+</script></html>

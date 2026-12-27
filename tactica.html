@@ -1,0 +1,79 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>VolleyVision · Lectura de juego</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 3%;max-width:1390px;background:#0b1524;color:#edf5ff;font:16px/1.45 system-ui}header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between}small,b{color:#71e1cf}h1{font-size:clamp(23px,3vw,36px);margin:14px 0 0}p{color:#c3d2e3;margin:8px 0 16px}button,select{font:inherit;background:#203550;border:1px solid #425674;color:white;border-radius:8px;cursor:pointer;padding:9px}button:hover,select:hover{border-color:white}.on,#play{background:#77e6ce;color:#0c2433}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin:17px 0}article,aside{background:#14263c;border-radius:14px;padding:14px}canvas{width:100%;display:block;border-radius:8px;margin:10px 0}input{accent-color:#70e1c9}#seek{width:100%}article p{margin:5px 0}aside{margin-top:16px;border-left:4px solid #ffca64}aside p{margin-bottom:0}select{max-width:100%}[hidden]{display:none}footer{margin-top:8px}button:focus-visible{outline:2px solid orange}
+</style>
+<header><small>VOLLEYVISION　/　CV SANTA POLA</small><small>USO INTERNO　·　SET 1</small></header>
+<h1>Xàtiva · Lectura de juego</h1><p>Xàtiva viste de rojo en primer plano. Santa Pola defiende el campo del fondo. La izquierda y la derecha se leen desde la cámara.</p>
+<label>Selecciona el MP4 completo de Xàtiva <input type=file id=file accept="video/mp4"></label><p id=msg>El vídeo se reproduce en tu dispositivo.</p><nav id=groups></nav>
+<main id=panels></main>
+<b id=clock></b>　<label><input type=checkbox id=pair checked> Comparar dos jugadas</label>　<label><input type=checkbox id=trace checked> Ver trayectoria</label>
+<input id=seek type=range min=0 max=50 value=30 aria-label="Instante de la jugada">
+<footer><button id=play>Reproducir</button><button id=start>Inicio</button><button id=hit>Momento clave</button><button id=minus>−0,1 s</button><button id=plus>+0,1 s</button><select id=speed aria-label=Velocidad><option value=1>1×</option><option value=.5 selected>0,5×</option><option value=.25>0,25×</option></select><label><input id=loop type=checkbox checked> Repetir</label></footer>
+<aside><b id=topic></b><p id=take></p></aside>
+<p><b>Verde · marca manual</b>　<span style="color:#ffcf66">Amarillo · detector V3</span>　El rastro se interrumpe cuando falta una marca o hay un salto grande. Las dos secuencias se sincronizan en el instante aproximado del golpe o la recepción.</p>
+<details><summary>Cómo interpretar la muestra</summary><p>Nueve secuencias seleccionadas por su interés táctico entre 41 fragmentos. Cada una incluye 3 segundos previos y 2 posteriores a 10 imágenes por segundo. Las líneas representan desplazamientos en pantalla. La perspectiva y la altura del balón impiden deducir la zona de caída a partir de esos trazos. Un cambio de dirección cerca de la red puede deberse al bloqueo. La muestra no permite estimar frecuencias ni atribuir errores individuales.</p></details>
+<script>
+const games=[{"n": 4115, "p": [[376, 138, 0], [374, 106, 0], [373, 77, 0], [370, 53, 0], [368, 33, 0], [365, 16, 0], [362, 5, 0], null, null, null, [348, 2, 0], [345, 6, 0], [341, 18, 0], [338, 33, 0], [335, 51, 0], [331, 68, 0], [328, 88, 0], [330, 97, 1], [340, 74, 0], [348, 56, 0], [359, 45, 0], [367, 31, 0], [376, 23, 0], [385, 18, 0], [394, 17, 0], [402, 20, 0], [407, 23, 0], [417, 35, 0], [424, 48, 0], [429, 62, 0], [435, 79, 1], [409, 83, 0], [383, 87, 1], [360, 96, 0], [340, 105, 0], null, null, [293, 117, 1], [284, 107, 1], [270, 98, 1], [261, 89, 1], null, null, null, null, null, null, [232, 97, 1], [233, 100, 1], [232, 97, 1], null]}, {"n": 5509, "p": [[218, 60, 0], [220, 41, 0], [221, 25, 0], [223, 13, 0], [224, 4, 0], [226, 2, 0], null, [231, 2, 0], [233, 5, 0], [236, 15, 0], [240, 33, 0], [241, 38, 0], [244, 55, 0], [247, 80, 0], [250, 105, 1], [257, 91, 1], [271, 68, 0], [284, 48, 0], [295, 31, 0], [308, 16, 0], [319, 5, 0], null, null, null, [364, 2, 0], [374, 6, 0], [384, 17, 0], [393, 31, 0], [401, 47, 0], [408, 66, 0], [403, 77, 1], [369, 84, 0], [348, 91, 1], [330, 98, 1], [324, 102, 1], [332, 96, 0], [343, 87, 0], [354, 82, 0], [365, 78, 0], [378, 76, 0], [391, 77, 0], [406, 79, 0], [421, 87, 0], [439, 94, 1], [458, 116, 1], [466, 129, 1], [495, 161, 1], [522, 203, 1], [536, 235, 1], [552, 229, 1], [567, 218, 0]]}, {"n": 11299, "p": [[346, 14, 0], null, null, null, null, null, null, null, null, null, [281, 6, 0], [275, 29, 0], [271, 46, 0], [264, 83, 1], [258, 111, 1], [259, 119, 1], [273, 85, 1], [280, 65, 1], [296, 40, 0], [306, 21, 0], [317, 6, 0], null, null, null, null, null, [374, 8, 0], [381, 22, 0], [385, 32, 0], [393, 56, 0], [399, 73, 1], [369, 84, 1], [331, 85, 1], [314, 84, 1], [296, 80, 1], [276, 85, 0], null, [243, 96, 1], [227, 102, 1], [220, 91, 1], [214, 85, 1], [204, 72, 1], [202, 72, 1], [196, 69, 0], null, null, null, null, null, null, null]}, {"n": 5872, "p": [[361, 106, 1], [367, 129, 1], [371, 128, 1], [368, 95, 0], [366, 78, 0], [363, 50, 0], [359, 32, 0], [357, 24, 0], [354, 12, 0], [352, 9, 0], [348, 9, 0], [344, 13, 0], [341, 22, 0], [338, 32, 0], [335, 46, 0], [333, 61, 0], [331, 79, 0], [330, 91, 1], [336, 76, 0], [341, 64, 0], [351, 46, 0], [356, 38, 0], [367, 24, 0], [376, 18, 0], [382, 16, 0], [388, 18, 0], [396, 22, 0], [401, 30, 0], [407, 42, 0], [412, 56, 0], [416, 72, 0], null, [359, 87, 0], [361, 82, 0], null, null, [286, 91, 0], [274, 77, 0], [267, 70, 0], [254, 61, 0], [246, 57, 0], [238, 56, 0], [230, 58, 0], [225, 64, 0], [220, 59, 0], [214, 60, 0], null, null, null, null, null]}, {"n": 6097, "p": [[332, 89, 1], [332, 77, 0], [331, 61, 0], [330, 49, 0], [329, 37, 0], [329, 26, 0], [328, 18, 0], [327, 13, 0], [326, 10, 0], [324, 8, 0], [324, 10, 0], [322, 16, 0], [321, 23, 0], [319, 35, 0], [316, 48, 0], [316, 63, 0], null, null, [307, 84, 1], [291, 65, 0], [279, 52, 0], [268, 42, 0], [257, 34, 0], [251, 31, 0], [235, 27, 0], [225, 28, 0], [215, 33, 0], [205, 40, 0], [196, 50, 0], [187, 63, 0], [186, 67, 1], [209, 81, 1], [219, 80, 1], [225, 85, 1], [236, 85, 1], [245, 93, 1], [253, 106, 1], [259, 114, 1], null, null, [278, 98, 1], [281, 92, 1], null, null, [298, 86, 0], null, null, null, null, null, null]}, {"n": 7278, "p": [null, null, null, null, null, null, [292, 7, 0], [280, 33, 0], [269, 61, 0], null, [250, 128, 0], [244, 165, 0], null, [223, 104, 0], [212, 62, 0], [203, 28, 0], null, null, null, null, null, null, null, null, null, null, null, [140, 6, 0], [139, 27, 0], [139, 51, 0], [139, 76, 0], [179, 80, 1], [181, 80, 1], [195, 80, 1], [205, 88, 1], [217, 96, 1], [236, 114, 1], [254, 135, 0], [271, 157, 1], [295, 194, 1], [317, 238, 1], [337, 264, 1], [360, 249, 1], [382, 244, 0], [406, 242, 0], [431, 246, 0], null, null, null, null, null]}, {"n": 5140, "p": [null, null, null, null, null, null, null, null, null, null, null, null, null, [235, 50, 0], [234, 48, 0], null, [234, 44, 1], [234, 46, 0], [234, 50, 0], [234, 51, 0], [242, 51, 0], [254, 50, 0], [263, 51, 0], [272, 53, 0], [288, 63, 0], [304, 75, 0], [315, 85, 0], [330, 104, 1], [355, 141, 1], [366, 162, 1], [389, 205, 1], [386, 200, 1], [382, 195, 1], [380, 193, 0], [373, 187, 0], [372, 185, 0], [367, 180, 0], [364, 177, 0], [360, 174, 0], null, null, null, null, null, null, null, null, null, null, null, null]}, {"n": 11856, "p": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, [346, 54, 0], null, null, null, null, null, null, [349, 53, 0], [350, 55, 0], [352, 63, 0], [353, 75, 0], [356, 92, 0], [358, 114, 1], [353, 150, 1], [355, 192, 1], [326, 182, 1], [296, 156, 0], [262, 135, 1], [231, 114, 1], [190, 100, 1], [151, 89, 1], [113, 87, 1], [72, 89, 1], [33, 99, 1], null, null, null, null, null, null, null, null, null, null, null]}, {"n": 12077, "p": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, [350, 58, 0], [350, 53, 0], [350, 50, 0], [349, 49, 0], [349, 50, 0], null, [346, 53, 1], null, null, [348, 52, 0], [349, 57, 0], [351, 66, 0], [353, 80, 0], [355, 101, 1], [364, 130, 1], [370, 171, 1], [382, 224, 1], [390, 293, 1], null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]}]
+const $=id=>document.getElementById(id),fmt=n=>Math.floor(n/600)+':'+String(Math.floor(n/10)%60).padStart(2,'0')+','+n%10
+const notes=[
+['Derecha','El balón se desplaza hacia dentro. Mira dónde está la defensa de fondo cuando sale de las manos de la atacante.'],
+['Derecha','El balón cambia de dirección cerca de la red. Revisa las manos del bloqueo antes de interpretar el segundo tramo.'],
+['Derecha','El balón cruza hacia la izquierda de la imagen. Sigue el primer paso de la defensora que llega al balón.'],
+['Derecha','Falta una marca junto al golpe. Usa el vídeo para comprobar la distancia entre las dos bloqueadoras.'],
+['Izquierda','El balón sale hacia el interior desde la antena izquierda. Observa si queda espacio detrás del bloqueo.'],
+['Izquierda','La atacante arranca muy abierta. Tras el paso por la red, el balón vuelve hacia el campo de Xàtiva. Revisa el posible toque de bloqueo.'],
+['Recepción','El balón baja entre la líbero de azul y la receptora situada a su derecha. Observa cuál de las dos toma la iniciativa.'],
+['Recepción','La líbero se desplaza hacia el centro y el balón sale hacia el lateral izquierdo. Sigue a la segunda jugadora que intenta salvarlo.'],
+['Recepción','El balón pasa junto a la líbero y continúa por el fondo. Comprueba el último contacto y la línea antes de valorar el saque.']]
+const groups=[
+['Ataque por la derecha',0,2,'Bloqueo y defensa de la diagonal','Compara el momento del salto con el primer paso de la defensa de fondo. En el entrenamiento, alternad diagonal y línea desde la misma colocación para trabajar la coordinación entre ambas líneas.'],
+['Ataque por la izquierda',4,5,'Cobertura detrás del bloqueo','Detén ambas imágenes justo después del golpe. ¿Quién recoge el balón corto si roza las manos? Practicad la cobertura con una jugadora próxima y otra más profunda.'],
+['Recepción de Xàtiva',6,7,'Saque entre dos receptoras','Probad en entrenamiento saques a la unión entre la líbero y su compañera. Registrad si la recepción permite atacar por el centro. El tercer ejemplo ayuda a distinguir una recepción difícil de un saque largo.']]
+let pos=30,ids=[0,2],cache=[],timer,token=0
+for(let h=0;h<2;h++){
+ $('panels').insertAdjacentHTML('beforeend','<article id="box'+h+'"><select aria-label="Jugada '+(h+1)+'" id="sel'+h+'"></select> <b id="time'+h+'"></b><canvas width=640 height=360 id="cv'+h+'"></canvas><p id="note'+h+'"></p></article>')
+ games.forEach((g,i)=>$('sel'+h).add(new Option((i+1)+' · '+notes[i][0]+' · '+fmt(g.n),i)))
+ $('sel'+h).onchange=e=>{stop();ids[h]=+e.target.value;refresh()}
+}
+function refresh(){
+ let k=ids[0]<4?0:ids[0]<6?1:2
+ Array.from($('groups').children).forEach((el,i)=>el.className=i===k?'on':'')
+ $('topic').textContent=groups[k][3];$('take').textContent=groups[k][4]
+ ids.forEach((id,h)=>{$('sel'+h).value=id;$('note'+h).textContent=notes[id][1]
+})
+ draw()
+}
+groups.forEach(([name,a,b],i)=>{let el=document.createElement('button');el.textContent=name;el.onclick=()=>{stop();ids=[a,b];pos=30;refresh()};$('groups').append(el)})
+let source
+const videos=[0,1].map(()=>{let v=document.createElement('video');v.muted=true;v.playsInline=true;v.onerror=()=>$('msg').textContent='No se pudo abrir la grabación.';return v})
+$('file').onchange=e=>{let f=e.target.files[0];if(!f)return;stop();if(source&&source!==parent.document.getElementById("vid")?.src)URL.revokeObjectURL(source);source=URL.createObjectURL(f);for(let v of videos){v.onloadedmetadata=()=>{if(v.duration<1210)$('msg').textContent='La grabación parece demasiado corta.';draw()};v.src=source}}
+function draw(){
+ const rev=++token
+ $('seek').value=pos;$('clock').textContent=pos===30?'Momento clave':((pos-30)/10).toFixed(1)+' s'
+ $('box1').hidden=!$('pair').checked
+ ids.forEach((id,h)=>{
+ const g=games[id],im=videos[h],ctx=$('cv'+h).getContext('2d')
+ $('time'+h).textContent=fmt(g.n+pos-30)
+ function paint(){
+ if(rev!==token)return
+ ctx.drawImage(im,0,0,640,360);let p=g.p[pos];if(!$('trace').checked||!p)return
+ ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let j=pos-1;j>=Math.max(0,pos-6);j--){let q=g.p[j],r=g.p[j+1];if(!q||Math.hypot(q[0]-r[0],q[1]-r[1])>60)break;ctx.lineTo(q[0],q[1])}
+ ctx.strokeStyle='#ffcf66';ctx.lineWidth=2;ctx.stroke()
+ ctx.beginPath();ctx.arc(p[0],p[1],11,0,7);ctx.lineWidth=4;ctx.strokeStyle='#102236';ctx.stroke();ctx.lineWidth=2;ctx.strokeStyle=p[2]?'#51ffb6':'#ffce42';ctx.stroke()
+ }
+ if(im.readyState<1)return
+ const target=(g.n+pos-30)/10+.005
+ im.onseeked=paint
+ if(Math.abs(im.currentTime-target)<.002&&!im.seeking&&im.readyState>=2)paint();else im.currentTime=target
+ })
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Reproducir'}
+function go(n){stop();pos=Math.min(50,Math.max(0,n));draw()}
+$('play').onclick=()=>{if(timer)return stop();if(!source)return;if(pos===50)go(0);$('play').textContent='Pausa';timer=setInterval(()=>{if(videos.some(v=>v.seeking))return;if(pos===50&&!$('loop').checked)return stop();pos=(pos+1)%51;draw()},100/+$('speed').value)}
+$('speed').onchange=()=>{if(timer){stop();$('play').onclick()}}
+$('seek').oninput=e=>go(+e.target.value);$('trace').onchange=$('pair').onchange=draw
+$('start').onclick=()=>go(0);$('hit').onclick=()=>go(30);$('minus').onclick=()=>go(pos-1);$('plus').onclick=()=>go(pos+1)
+refresh()
+
+if(parent!==window){const mediaURL=parent.document.getElementById('vid')?.getAttribute('src');if(mediaURL){source=mediaURL;for(const m of videos){m.onloadedmetadata=draw;m.src=source};$('msg').textContent='Vídeo vinculado desde VolleyVision.'}}
+</script></html>
