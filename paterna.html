@@ -1,0 +1,82 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Santa Pola | Paterna y Elche · Enero 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1180px;padding:24px;background:#0b1725;color:#f5f8fc;font:16px/1.49 system-ui}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}nav,footer{justify-content:flex-start}h1{font-size:clamp(28px,4vw,47px);line-height:1.13;letter-spacing:-1px;margin:17px 0}h2,h3{line-height:1.2;margin:8px 0 12px}p{margin:8px 0 14px;color:#cbd9e7}small,b{color:#86e0cf}article,aside,details{padding:18px;border-radius:15px;background:#15273b;margin:12px 0;min-width:0}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}main{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}button,select,label.load{font:inherit;background:#203b56;color:white;border:1px solid #466480;border-radius:8px;padding:8px;cursor:pointer}button:hover,select:hover{border-color:white}.sel{background:#ffcf77;color:#152436}video{display:block;width:100%;border-radius:8px;background:#080e18;aspect-ratio:16/9;margin:12px 0}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:7px 3px;border-bottom:1px solid #37516a;text-align:center}td:last-child,th:last-child{text-align:left}.p{color:#ffaaa9}.e{color:#86e0cf}#strip{display:flex;gap:3px;flex-wrap:wrap;margin:12px 0}#strip button{padding:2px;min-width:29px;font-size:13px;font-weight:bold;color:#0b1725;border:2px solid transparent}#strip .P{background:#ffa7a1}#strip .E{background:#70d5be}#strip .X{background:#b4bdce}#strip .active{border-color:white;outline:2px solid #ffcc69}#strip .tight{box-shadow:inset 0 -4px #8654c8}#strip button:hover{border-color:#fff}#clips{display:flex;flex-wrap:wrap;gap:6px;max-height:230px;overflow:auto}#clips button{font-size:14px}textarea{width:100%;min-height:84px;font:inherit;border:1px solid #526f89;border-radius:8px;background:#0b1725;color:white;padding:10px}summary{cursor:pointer}#name{color:#ffcf77}#brief{border-left:4px solid #ffcf77}input[type=file]{max-width:100%}a{color:#86e0cf}@media(max-width:820px){body{padding:12px}section,main{display:block}article,aside{padding:12px}td,th{font-size:12px}}@media print{body{padding:0;font:10pt/1.32 sans-serif}*{color:black!important;background:white!important}main,nav,button,details,.hide,#strip,textarea,footer{display:none!important}article,aside{padding:6px;margin:4px;border:1px solid #bbb;break-inside:avoid}h1{font-size:21px}section{display:grid}td,th{padding:3px}p{margin:4px}}
+</style>
+<header><small>VOLLEYVISION　/　CV SANTA POLA　·　JUVENIL FEMENINO</small><button onclick="window.print()">Imprimir ficha</button></header>
+<h1><span class=p>Paterna 2</span> – <span class=e>3 Elche</span></h1>
+<p>5 sets · 206 cambios de marcador · 23 jugadas destacadas</p>
+<main id=watch><article><header><small>VÍDEO · 23 JUGADAS DESTACADAS</small><b id=stamp></b></header><h2 id=name></h2>
+<video id=v muted controls playsinline></video>
+<footer><button id=replay>Repetir</button><button id=slow>0,5×</button><button id=full>1×</button><button id=back>−1 s</button><button id=forward>+1 s</button></footer>
+<p id=comment></p><small id=mode></small></article>
+<article><h2>Selección de vídeo</h2><select id=group aria-label="Secuencia"><option value=0>Cierre del cuarto set</option><option value=1>Remontada de Paterna</option><option value=2>Presión de Elche en el segundo</option><option value=3>Final del quinto</option><option value=4>Iniciativa de Paterna en 1 y 3</option></select>
+<p>Selecciona el marcador posterior a la jugada.</p><div id=clips></div>
+<p>Los cortes muestran los 16 segundos previos a la lectura del marcador y un segundo posterior. Algunos empiezan con el balón en juego o terminan en la celebración.</p>
+<form id=network><label>Enlace privado del NAS <input type=url id=remote required placeholder="https://…:8443/paterna-elche.mp4"></label> <button>Conectar</button></form>
+<label>Como alternativa, abre el MP4 local <input type=file id=file accept="video/mp4,video/*"></label><p id=loaded></p></article></main>
+<article class=hide><h2>Secuencia del marcador</h2><nav id=tabs></nav><p>El número indica los puntos acumulados por el equipo que acaba de anotar. <span class=p>Rosa · Paterna</span>　<span class=e>Verde · Elche</span>　Gris · salto doble. Subrayado violeta · final ajustado.</p>
+<div id=strip></div><b id=run></b><p>Pulsa una casilla para abrir la jugada. La referencia de tiempo corresponde a la actualización en pantalla. El inicio se adelanta 16 s.</p></article>
+<script>
+const sets=[[[78, 324, 0, 1], [82, 341, 0, 2], [86, 358, 0, 3], [91, 379, 1, 3], [99, 412, 2, 3], [105, 437, 2, 4], [110, 458, 2, 5], [115, 479, 3, 5], [121, 504, 4, 5], [126, 524, 5, 5], [134, 558, 5, 6], [139, 579, 6, 6], [144, 599, 6, 7], [154, 641, 7, 7], [160, 666, 8, 7], [164, 683, 8, 8], [169, 704, 9, 8], [177, 737, 10, 8], [185, 770, 11, 8], [190, 791, 12, 8], [204, 849, 13, 8], [207, 861, 13, 9], [210, 874, 14, 10], [216, 899, 15, 10], [223, 928, 15, 11], [231, 961, 15, 12], [238, 990, 16, 12], [244, 1015, 16, 13], [255, 1061, 16, 14], [259, 1078, 17, 14], [263, 1094, 17, 15], [269, 1119, 18, 15], [281, 1169, 19, 15], [284, 1182, 20, 15], [301, 1253, 21, 15], [304, 1265, 21, 16], [309, 1286, 22, 16], [315, 1311, 23, 16], [329, 1369, 24, 16], [335, 1394, 24, 17], [338, 1407, 25, 17]], [[384, 1599, 1, 0], [390, 1624, 2, 0], [398, 1657, 3, 0], [409, 1703, 3, 1], [416, 1732, 4, 1], [422, 1757, 5, 1], [427, 1778, 6, 1], [442, 1840, 6, 2], [447, 1861, 7, 2], [453, 1886, 7, 3], [463, 1928, 7, 4], [468, 1949, 8, 4], [474, 1974, 8, 5], [478, 1990, 8, 6], [486, 2024, 8, 7], [490, 2040, 9, 7], [497, 2069, 10, 7], [508, 2115, 10, 8], [518, 2157, 10, 9], [528, 2199, 11, 9], [540, 2249, 11, 10], [550, 2290, 12, 10], [556, 2315, 13, 10], [562, 2340, 13, 11], [567, 2361, 14, 11], [571, 2378, 14, 12], [576, 2399, 14, 13], [583, 2428, 14, 14], [590, 2457, 15, 14], [595, 2478, 15, 15], [601, 2503, 16, 15], [609, 2536, 16, 16], [620, 2582, 16, 17], [627, 2611, 16, 18], [648, 2699, 17, 18], [656, 2732, 17, 19], [662, 2757, 18, 19], [668, 2782, 18, 20], [672, 2799, 18, 21], [677, 2819, 18, 22], [699, 2911, 18, 23], [704, 2932, 18, 24], [712, 2965, 19, 24], [719, 2994, 19, 25]], [[768, 3199, 1, 0], [775, 3228, 1, 1], [782, 3257, 2, 1], [788, 3282, 2, 2], [794, 3307, 3, 2], [800, 3332, 3, 3], [807, 3361, 4, 3], [813, 3386, 5, 3], [822, 3424, 6, 3], [829, 3453, 7, 3], [849, 3536, 8, 3], [858, 3574, 8, 4], [866, 3607, 9, 4], [875, 3644, 9, 5], [880, 3665, 10, 5], [885, 3686, 10, 6], [890, 3707, 11, 6], [896, 3732, 12, 6], [904, 3765, 12, 7], [909, 3786, 13, 7], [916, 3815, 14, 7], [921, 3836, 15, 7], [937, 3903, 16, 7], [945, 3936, 17, 7], [949, 3953, 17, 8], [957, 3986, 18, 8], [963, 4011, 18, 9], [969, 4036, 18, 10], [973, 4053, 18, 11], [979, 4078, 18, 12], [983, 4094, 19, 12], [991, 4128, 19, 13], [1020, 4249, 19, 14], [1026, 4274, 19, 15], [1034, 4307, 20, 15], [1042, 4340, 20, 16], [1049, 4369, 21, 16], [1055, 4394, 21, 17], [1065, 4436, 22, 17], [1071, 4461, 22, 18], [1079, 4494, 22, 19], [1085, 4519, 23, 19], [1089, 4536, 24, 19], [1094, 4557, 24, 20], [1098, 4574, 24, 21], [1103, 4594, 25, 21]], [[1168, 4865, 1, 0], [1174, 4890, 1, 1], [1179, 4911, 1, 2], [1183, 4928, 2, 2], [1191, 4961, 3, 2], [1211, 5044, 3, 3], [1221, 5086, 3, 4], [1227, 5111, 3, 5], [1233, 5136, 3, 6], [1238, 5157, 3, 7], [1247, 5194, 4, 7], [1253, 5219, 5, 7], [1260, 5249, 6, 7], [1279, 5328, 6, 8], [1284, 5349, 6, 9], [1290, 5374, 7, 9], [1295, 5394, 8, 9], [1303, 5428, 8, 10], [1311, 5461, 9, 10], [1317, 5486, 9, 11], [1321, 5503, 9, 12], [1330, 5540, 10, 12], [1336, 5565, 10, 13], [1342, 5590, 10, 14], [1365, 5686, 10, 15], [1370, 5707, 11, 15], [1379, 5744, 12, 15], [1382, 5757, 12, 16], [1387, 5776, 13, 16], [1393, 5801, 14, 16], [1400, 5831, 14, 17], [1406, 5856, 14, 18], [1411, 5876, 14, 19], [1429, 5951, 15, 19], [1435, 5976, 16, 19], [1443, 6010, 17, 19], [1446, 6022, 18, 19], [1451, 6043, 19, 19], [1468, 6114, 20, 19], [1474, 6139, 21, 19], [1480, 6164, 21, 20], [1486, 6189, 22, 20], [1494, 6222, 23, 20], [1501, 6251, 23, 21], [1507, 6276, 23, 22], [1513, 6301, 23, 23], [1519, 6326, 23, 24], [1525, 6351, 23, 25]], [[1575, 6560, 0, 1], [1580, 6581, 1, 1], [1588, 6614, 1, 2], [1598, 6656, 1, 3], [1604, 6681, 2, 3], [1609, 6701, 2, 4], [1614, 6722, 2, 5], [1626, 6772, 3, 5], [1632, 6797, 4, 5], [1638, 6822, 5, 5], [1644, 6847, 5, 6], [1649, 6868, 5, 7], [1655, 6893, 6, 7], [1664, 6931, 6, 8], [1674, 6972, 7, 8], [1682, 7006, 8, 8], [1689, 7035, 8, 9], [1695, 7060, 9, 9], [1709, 7118, 10, 9], [1730, 7206, 10, 10], [1733, 7218, 10, 11], [1739, 7243, 11, 11], [1743, 7260, 11, 12], [1763, 7343, 12, 12], [1772, 7381, 12, 13], [1777, 7401, 12, 14], [1783, 7426, 12, 15]]],clips={}
+const $=id=>document.getElementById(id),v=$('v'),groups=[[6251,6276,6301,6326,6351],[5951,5976,6010,6022,6043,6114,6139],[2799,2819,2911,2932],[7381,7401,7426],[704,849,3361,3936]]
+const notes=[]
+let full='',current=0,start=0,end=0,all=groups.flat()
+const fmt=t=>[Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(x=>String(x).padStart(2,'0')).join(':')
+const row=t=>sets.flat().find(r=>r[1]===t),score=r=>r.slice(2).join('–')
+function button(id,title,fn,cls=''){let b=document.createElement('button');b.textContent=title;b.onclick=fn;b.className=cls;$(id).append(b);return b}
+function display(s){
+ $('tabs').replaceChildren();sets.forEach((r,i)=>button('tabs','Set '+(i+1),()=>display(i),i===s?'sel':''))
+ $('strip').replaceChildren();let a=0,b=0
+ for(let r of sets[s]){
+ let [,t,x,y]=r,k=x+y-a-b!==1?'X':x>a?'P':'E',tight=Math.max(a,b)>=(s===4?10:20)&&Math.abs(a-b)<=2
+ let el=button('strip',k==='X'?'+2':k==='P'?x:y,()=>pick(t),k+(tight?' tight':'')+(current===t?' active':''))
+ el.title=score(r)+' · '+fmt(t);el.setAttribute('aria-label',el.title);a=x;b=y}
+ $('run').textContent=['Paterna · 8–8 a 13–8','Elche · 18–19 a 18–24','Paterna · dos parciales de 5–0','Paterna · 7–0 / Elche · 0–5','Elche · 12–12 a 12–15'][s]
+}
+function list(){ $('clips').replaceChildren();for(let t of groups[+$('group').value])button('clips',score(row(t))+' · '+fmt(t),()=>pick(t),current===t?'sel':'')}
+function pick(t,scroll=true){
+ current=t;let s=sets.findIndex(a=>a.some(r=>r[1]===t)),i=all.indexOf(t),g=groups.findIndex(a=>a.includes(t))
+ if(g>=0)$('group').value=g
+ display(s);list();v.pause();v.onloadedmetadata=null
+ $('name').textContent='Set '+(s+1)+' · '+score(row(t));$('stamp').textContent=fmt(t)
+ $('comment').textContent=notes[i]||'Revisa la acción anterior al cambio de marcador.'
+ let local=!!full
+ if(!local&&!clips[t]){v.removeAttribute('src');v.load();$('mode').textContent='Vincula la grabación completa para ver este punto.'}
+ else{
+ start=local?t-16:0;end=start+17
+ $('mode').textContent=local?'Grabación vinculada · pausa automática tras el punto':'Corte incluido · 17 segundos sin audio'
+ const seek=()=>{v.currentTime=start;v.playbackRate=1;if(scroll)v.play().catch(()=>{})}
+ if(local&&v.getAttribute('src')===full&&v.readyState&&!v.error)seek()
+ else{v.onloadedmetadata=seek;v.src=local?full:'data:video/mp4;base64,'+clips[t]}
+ }
+ if(scroll)$('watch').scrollIntoView({block:'start'})
+}
+v.ontimeupdate=()=>{if(!v.paused&&v.currentTime>=end)v.pause()}
+v.onerror=()=>{if(full.startsWith('https:'))$('loaded').textContent='Revisa Tailscale, el acceso al NAS y la dirección del vídeo.';$('mode').textContent='No se ha podido abrir el vídeo. Prueba con el MP4 original.'}
+$('file').onchange=e=>{let f=e.target.files[0];if(!f)return;if(full.startsWith('blob:'))URL.revokeObjectURL(full);full=URL.createObjectURL(f);$('loaded').textContent=f.name;pick(current)}
+$('group').onchange=()=>pick(groups[+$('group').value][0],false)
+$('replay').onclick=()=>{if(v.readyState){v.currentTime=start;v.play()}}
+$('back').onclick=()=>{if(v.readyState)v.currentTime=Math.max(0,v.currentTime-1)}
+$('forward').onclick=()=>{if(v.readyState)v.currentTime=Math.min(end,v.currentTime+1)}
+$('slow').onclick=()=>v.playbackRate=.5;$('full').onclick=()=>v.playbackRate=1
+function connect(value){
+ try{
+ const u=new URL(value)
+ if(!/^https:\/\/[a-z0-9.-]+\.ts\.net:8443\/[a-z0-9_-]+\.mp4$/i.test(u.href))throw Error()
+ if(full.startsWith('blob:'))URL.revokeObjectURL(full)
+ full=u.origin+'/paterna-elche.mp4'
+ $('remote').value=full
+ $('loaded').textContent='Conectando con el NAS…'
+ $('file').value=''
+ pick(current,false)
+ }catch{$('loaded').textContent='Introduce un enlace HTTPS de Tailscale al MP4 en el puerto 8443.'}
+}
+$('network').onsubmit=e=>{e.preventDefault();connect($('remote').value)}
+v.onloadeddata=()=>{if(full.startsWith('https:'))$('loaded').textContent='NAS conectado · Paterna–Elche'}
+pick(6326,false)
+try{
+ const link=parent===window?'':parent.paternaSource()
+ if(link)connect(link)
+ else $('loaded').textContent='Conecta Tailscale y pega el enlace del MP4 del NAS.'
+}catch{}
+</script></html>

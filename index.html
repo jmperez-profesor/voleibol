@@ -10,7 +10,7 @@
 <form id=reset hidden><label>Nueva contraseña<input type=password id=newpass minlength=12 autocomplete=new-password required></label><button>Guardar contraseña</button></form>
 <p id=msg role=status>Conectando…</p></article>
 <div id=workspace hidden><article class=line><b id=role></b><select aria-label="Versiones compartidas" id=versions></select><button id=openCloud>Abrir versión</button><button id=share>Compartir versión</button><button id=remove hidden>Eliminar versión</button><button id=logout>Cerrar sesión</button><span id=notice role=status></span></article>
-<header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
+<header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><button class=on id=paternaOpen>Paterna – Elche · 5 sets</button><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><select aria-label="Partido" id=match></select><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
 <p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
 <article><h2>Revisión en vídeo</h2>
 <div hidden id=analysisBox><p><strong>Xàtiva · Primer set</strong> · Vídeo del NAS o MP4 local</p><div class=line>
@@ -96,6 +96,20 @@ function streamAt(second){
 for(const button of document.querySelectorAll('#analysisBox [data-view]'))button.onclick=()=>{
  if(!$('vid').getAttribute('src')){ $('hint').textContent='Para ver el seguimiento activa Tailscale y vuelve a elegir el partido o vincula el MP4 local.'; $('hint').scrollIntoView();return }
  $('vid').pause();stopFrame();$('ballFrame').title=button.textContent;$('ballFrame').src='./'+button.dataset.view+'.html?v=26d';$('ballDialog').showModal()
+}
+function paternaSource(){
+ const links=[...library.map(row=>row.nas_url),...sources.values()]
+ try{for(const key of Object.keys(localStorage))if(key.startsWith('vv-nas/'))links.push(localStorage.getItem(key))}catch{}
+ for(const file of ['paterna-elche.mp4','xativa.mp4','benidorm.mp4','vinaros.mp4','gandia-elche.mp4','benidorm-elche.mp4']){
+  for(const url of links)try{if(typeof url==='string'&&url.endsWith('/'+file)&&isNAS(url))return new URL('/paterna-elche.mp4',url).href}catch{}
+ }
+ return ''
+}
+$('paternaOpen').onclick=()=>{
+ $('vid').pause();stopFrame()
+ $('ballFrame').title='Paterna – Elche · 5 sets'
+ $('ballFrame').src='./paterna.html?v=1'
+ $('ballDialog').showModal()
 }
 $('ballDialog').onclose=()=>$('ballFrame').removeAttribute('src')
 function load(){
