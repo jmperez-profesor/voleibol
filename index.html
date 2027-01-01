@@ -17,7 +17,7 @@
 @media print{body:has(#peBody aside) #workspace>:not(#peReport),#peReport button,#peBody .hide,#peMsg{display:none!important}#peBody section{display:block}#peBody article,#peBody aside{break-inside:avoid}#peReport>article{box-shadow:none;padding:0}}
 </style><div id=workspace hidden><article class=line><b id=role></b><select aria-label="Versiones compartidas" id=versions></select><button id=openCloud>Abrir versión</button><button id=share>Compartir versión</button><button id=remove hidden>Eliminar versión</button><button id=logout>Cerrar sesión</button><span id=notice role=status></span></article>
 <header><h1>◈ Volley<span>Vision</span> <small> / CV Santa Pola</small></h1><label style="max-width:100%">Partido <select style="font-weight:600" aria-label="Partido" id=match></select></label><label class=file>Abrir proyecto JSON<input id=project type=file accept=".json" hidden></label><button onclick="backup()">Guardar proyecto</button><button id=downloadSet onclick="csv()">↓ Exportar set CSV</button></header>
-<p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><article hidden id=peSummary><div class=line><b style="font-size:1.35rem">Paterna · Elche</b><strong id=peScore></strong></div><p id=peResults></p><label>Jugadas destacadas <select id=peClips></select></label> <button onclick="$('sets').scrollIntoView()">Ir al vídeo ↓</button></article><div hidden id=peReport><article><div class=line><h2>Informe táctico · Paterna y Elche</h2><button id=pePrint hidden>Imprimir informe</button><button id=peForget hidden>Olvidar acceso</button></div><p id=peMsg>Abre el enlace privado del informe en este navegador para consultar el análisis completo.</p><div id=peBody></div></article></div><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
+<p id=info>Demostración con datos ficticios · Abre un proyecto y vincula su vídeo local. Los archivos permanecen en tu dispositivo.</p><article hidden id=peSummary><div class=line><b style="font-size:1.35rem">Paterna · Elche</b><strong id=peScore></strong><a id=peLink href="#peReport" aria-controls="peReport" aria-expanded="false" style="background:#872143;color:white;border-radius:9px;padding:12px 18px;font-weight:700;text-decoration:underline">Ver informe táctico completo ↓</a><button hidden id=peEnable>Activar informe para Carlos</button><small id=peAccess role=status></small></div><p id=peResults></p><label>Jugadas destacadas <select id=peClips></select></label> <button onclick="$('sets').scrollIntoView()">Ir al vídeo ↓</button></article><div hidden tabindex="-1" id=peReport><article><div class=line><h2>Informe táctico · Paterna y Elche</h2><button id=pePrint hidden>Imprimir informe</button><button id=peForget hidden>Olvidar acceso</button></div><p id=peMsg>Abre el enlace privado del informe en este navegador para consultar el análisis completo.</p><div id=peBody></div></article></div><nav id=sets></nav><main><section><article id=scoreboard><div id=stats class=line></div><svg id=chart viewBox="0 0 540 175"></svg><div id=streak class=line></div><small>Rachas de puntos consecutivos. Los saltos discontinuos quedan fuera del cálculo.</small></article>
 <article><h2>Revisión en vídeo</h2>
 <div hidden id=analysisBox><p><strong>Xàtiva · Primer set</strong> · Vídeo del NAS o MP4 local</p><div class=line>
 <button class=on data-view="ataques">Mapa de ataques</button><button data-view="tactica">Comparar jugadas</button><button data-view="posiciones">Mapa de posiciones</button>
@@ -58,6 +58,24 @@ if(typeof location!=='undefined'){
  if(matchKey){accessPE=matchKey[1];history.replaceState(null,'',location.pathname+location.search)}
  try{accessPE ||= localStorage.getItem(reportId)||''}catch{}
 }
+let readPE=null,fromTeam=false
+$('peLink').onclick=async e=>{
+ e.preventDefault()
+ $('peReport').hidden=false
+ $('peLink').setAttribute('aria-expanded','true')
+ $('peReport').focus({preventScroll:true})
+ $('peReport').scrollIntoView({block:'start'})
+ if(unlocked)return
+ $('peMsg').textContent='Consultando el informe privado…'
+ if(accessPE)await unlockPE()
+ if(!unlocked&&readPE){
+  try{
+   const saved=await readPE()
+   if(saved){accessPE=saved;fromTeam=true;await unlockPE()}
+   else $('peMsg').textContent='El administrador aún debe activar el informe para el equipo.'
+  }catch{$('peMsg').textContent='No se pudo consultar el acceso. Vuelve a pulsar el enlace.'}
+ }
+}
 async function unlockPE(){
  if(unlocked||!accessPE)return
  try{
@@ -78,7 +96,7 @@ async function unlockPE(){
  $('pePrint').hidden=$('peForget').hidden=false
  $('peForget').onclick=()=>{try{localStorage.removeItem(reportId)}catch{}location.reload()}
  $('peMsg').textContent='Informe privado · Solo para el cuerpo técnico.'
- try{localStorage.setItem(reportId,accessPE);$('peMsg').textContent+=' Acceso guardado en este navegador.'}catch{}
+ if(fromTeam)$('peForget').hidden=true;else try{localStorage.setItem(reportId,accessPE);$('peMsg').textContent+=' Acceso guardado en este navegador.'}catch{}
  initLog()
  unlocked=true
  }catch{$('peMsg').textContent='No se pudo abrir el informe. Vuelve a usar el enlace privado.'}
@@ -190,8 +208,9 @@ function load(){
  clearPoint()
  const previous=g
  g=data[$('match').selectedIndex];s=g.rows[0]?.[1]||1;only=false
- $('peSummary').hidden=$('peReport').hidden=!isPE(g)
- if(isPE(g))unlockPE()
+ $('peSummary').hidden=!isPE(g)
+ $('peReport').hidden=true
+ $('peLink').setAttribute('aria-expanded','false')
  if(isPE(g))$('lead').value='16'
  else if(previous&&isPE(previous))$('lead').value='0'
  $('analysisBox').hidden=!/x[aàá]tiva/i.test([g.file,...g.names].join(' '))
@@ -394,4 +413,4 @@ function snapshot(){return data.filter(m=>m.rows.length).map(m=>({...m,rows:[...
 function backup(){const out=snapshot()
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='ProyectoVolley.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-</script><script src="./auth.js?v=05"></script></html>
+</script><script src="./auth.js?v=pe2"></script></html>

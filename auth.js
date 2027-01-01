@@ -28,7 +28,7 @@ if(!endpoint||!publicKey||!window.supabase){
  async function logout(){await client.auth.signOut({scope:'local'});location.replace(location.pathname)}
  $('logout').onclick=logout
  async function refresh(){
-  const {data:list,error}=await table().select('id,fecha').order('fecha',{ascending:false})
+  const {data:list,error}=await table().select('id,fecha').is('datos->0->>vvReport',null).order('fecha',{ascending:false})
   if(error)return $('notice').textContent='Error al consultar versiones.'
   $('versions').replaceChildren(...list.map(v=>new Option(new Date(v.fecha).toLocaleString('es-ES'),v.id)))
   $('openCloud').disabled=$('remove').disabled=!list.length
@@ -44,13 +44,39 @@ if(!endpoint||!publicKey||!window.supabase){
   $('role').textContent=member.perfil==='admin'?'Administrador':'Carlos · Entrenador'
   $('remove').hidden=member.perfil!=='admin'
   $('auth').hidden=true;$('workspace').hidden=false;await refresh()
+  const reportRows=()=>table().select('datos').eq('datos->0->>vvReport',reportId).order('fecha',{ascending:false}).limit(1)
+  readPE=async()=>{
+   const {data:records,error}=await reportRows()
+   if(error)throw error
+   const value=records?.[0]?.datos?.[0]?.access
+   return /^[0-9a-f]{64}$/.test(value)?value:''
+  }
+  if(member.perfil==='admin'&&accessPE){
+   const enable=$('peEnable'),status=$('peAccess')
+   enable.hidden=false
+   enable.onclick=async()=>{
+    enable.disabled=true
+    try{
+     await unlockPE()
+     if(!unlocked){status.textContent='Abre el enlace privado original para activar el informe.';return}
+     if(await readPE()!==accessPE){
+      const {error}=await table().insert({datos:[{vvReport:reportId,access:accessPE}]})
+      if(error||await readPE()!==accessPE)throw Error()
+     }
+     status.textContent='Informe activo para el cuerpo técnico.'
+     enable.hidden=true
+    }catch{status.textContent='No se pudo confirmar la activación. Vuelve a intentarlo.'}
+    finally{enable.disabled=false}
+   }
+   readPE().then(value=>{if(value===accessPE){enable.hidden=true;status.textContent='Informe activo para el cuerpo técnico.'}}).catch(()=>{})
+  }
   const catalogRows=fields=>client.from('vv_videos').select(fields).order('pos')
   const fields='pos,archivo,equipos,drive_id'
   let {data:videos,error:problem}=await catalogRows(fields+',nas_url')
   if(problem)({data:videos,error:problem}=await catalogRows(fields))
   library=videos||[]
   if($('versions').value)await $('openCloud').onclick()
-  else if(library.length)openProject([])
+  else openProject([])
   if(problem)$('notice').textContent='No se pudo consultar la biblioteca de Drive.'
  }
  $('share').onclick=async()=>{
